@@ -1,0 +1,2629 @@
+//! War Thunder Simulator Battles (EC) - Ultra-lightweight Native Rust Tracker
+//! Uses: Win32 BitBlt + native in-process Windows.Media.Ocr + Win32 Layered Overlay
+//!       + Mini-map snapshot overlay + Event point calculator + Embedded MP3 sound
+//!       + CSV cycle log + System Tray icon + Native Settings Dialog (F8)
+//! Zero Python, Zero OpenCV, Zero ONNXRuntime, Zero PowerShell!
+
+use std::fs::OpenOptions;
+use std::io::{self, Read, Write};
+use std::net::{SocketAddr, TcpStream};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use windows::core::{HSTRING, Interface, PCWSTR};
+use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap};
+use windows::Media::Ocr::OcrEngine;
+use windows::Storage::Streams::{Buffer, IBuffer};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::{
+    BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontW, CreateSolidBrush, DeleteDC,
+    DeleteObject, DrawTextW, FillRect, GetDC, GetDIBits, GetDeviceCaps, InvalidateRect, ReleaseDC,
+    SelectObject, SetBkMode, SetTextColor, StretchDIBits, BITMAPINFO, BITMAPINFOHEADER, BI_RGB,
+    DIB_RGB_COLORS, DT_BOTTOM, DT_NOCLIP, DT_RIGHT, DT_SINGLELINE, FW_BOLD, FW_NORMAL, HBRUSH,
+    HGDIOBJ, LOGPIXELSX, SRCCOPY, TRANSPARENT,
+};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::WinRT::{IBufferByteAccess, RoInitialize, RO_INIT_MULTITHREADED};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetAsyncKeyState, VK_CONTROL, VK_DELETE, VK_END, VK_INSERT, VK_MENU, VK_NEXT, VK_PRIOR,
+    VK_SHIFT, VK_TAB,
+};
+use windows::Win32::UI::Shell::{
+    ShellExecuteW, Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE,
+    NOTIFYICONDATAW,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
+    DispatchMessageW, GetCursorPos, GetDlgItem, GetForegroundWindow, GetSystemMetrics,
+    GetWindowTextW, LoadCursorW, LoadIconW, PeekMessageW, PostMessageW, PostQuitMessage,
+    RegisterClassW, SendMessageW, SetForegroundWindow, SetLayeredWindowAttributes,
+    SetProcessDPIAware, SetTimer, SetWindowPos, ShowWindow, TrackPopupMenu,
+    TranslateMessage, BM_GETCHECK, BM_SETCHECK, BS_AUTOCHECKBOX, BS_PUSHBUTTON, CB_ADDSTRING,
+    CB_GETCURSEL, CB_SETCURSEL, CBS_DROPDOWNLIST, ES_AUTOHSCROLL, HWND_TOPMOST, IDC_ARROW,
+    IDI_APPLICATION, LWA_ALPHA, LWA_COLORKEY, MF_SEPARATOR, MF_STRING, MSG, PM_REMOVE,
+    SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SWP_SHOWWINDOW, SW_HIDE, SW_SHOW, SW_SHOWNOACTIVATE,
+    TPM_BOTTOMALIGN, TPM_LEFTALIGN, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_LBUTTONDBLCLK,
+    WM_PAINT, WM_QUIT, WM_RBUTTONUP, WM_SETFONT, WM_TIMER, WNDCLASSW, WS_BORDER, WS_CAPTION,
+    WS_CHILD, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
+    WS_POPUP, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
+};
+
+const EMBEDDED_SOUND: &[u8] = include_bytes!("../assets/alert.mp3");
+
+#[link(name = "winmm")]
+extern "system" {
+    fn mciSendStringW(
+        lpsz_command: *const u16,
+        lpsz_return_string: *mut u16,
+        cch_return: u32,
+        hwnd_callback: *mut std::ffi::c_void,
+    ) -> u32;
+}
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn Beep(dw_freq: u32, dw_duration: u32) -> i32;
+    fn GetLocalTime(lp_system_time: *mut SystemTimeWin);
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct SystemTimeWin {
+    w_year: u16,
+    w_month: u16,
+    w_day_of_week: u16,
+    w_day: u16,
+    w_hour: u16,
+    w_minute: u16,
+    w_second: u16,
+    w_milliseconds: u16,
+}
+
+fn local_timestamp() -> String {
+    let mut st = SystemTimeWin::default();
+    unsafe {
+        GetLocalTime(&mut st);
+    }
+    format!(
+        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
+        st.w_year, st.w_month, st.w_day, st.w_hour, st.w_minute, st.w_second
+    )
+}
+
+const VERSION: &str = "0.3.0";
+const CYCLE_SECONDS: f64 = 15.0 * 60.0;
+const DEFAULT_NICK: &str = "jakubix30";
+const DEFAULT_TARGET_POINTS: i32 = 600;
+const DEFAULT_EVENT_MODE_MULT: f64 = 2.3; // BS (Simulator Battles)
+const DEFAULT_MINIMAP_SIZE: i32 = 320;
+const DEFAULT_MINIMAP_OPACITY: u8 = 185;
+const DEFAULT_MAP_CROP: [f32; 4] = [0.354, 0.172, 0.835, 0.942]; // Spawn menu 1:1 square on 16:10
+const WT_ADDR: &str = "127.0.0.1:8111";
+const VK_M: i32 = 0x4D;
+
+// Custom window messages
+const WM_TRAYICON: u32 = WM_APP + 1;
+const WM_OPEN_SETTINGS: u32 = WM_APP + 2;
+
+// Tray menu IDs
+const IDM_SETTINGS: usize = 1001;
+const IDM_CAPTURE_MAP: usize = 1002;
+const IDM_TOGGLE_MAP: usize = 1003;
+const IDM_RESET_TIMER: usize = 1004;
+const IDM_TOGGLE_SOUND: usize = 1005;
+const IDM_OPEN_CSV: usize = 1006;
+const IDM_EXIT: usize = 1007;
+
+// Settings dialog control IDs
+const IDC_NICK: i32 = 2001;
+const IDC_TARGET: i32 = 2002;
+const IDC_ERA: i32 = 2003;
+const IDC_MODE_MULT: i32 = 2004;
+const IDC_MAP_SIZE: i32 = 2005;
+const IDC_MAP_OPACITY: i32 = 2006;
+const IDC_CHK_EVENT: i32 = 2007;
+const IDC_CHK_SOUND: i32 = 2008;
+const IDC_CHK_MINIMAP: i32 = 2009;
+const IDC_CHK_CSV: i32 = 2010;
+const IDC_BTN_TEST_SND: i32 = 2011;
+const IDC_BTN_SAVE: i32 = 2012;
+const IDC_BTN_CANCEL: i32 = 2013;
+
+// Hotkey edit box IDs
+const IDC_HK_SCORE: i32 = 2101;
+const IDC_HK_RESET: i32 = 2102;
+const IDC_HK_BASE0: i32 = 2103;
+const IDC_HK_EXIT: i32 = 2104;
+const IDC_HK_MAP: i32 = 2105;
+const IDC_HK_MAP_TOG: i32 = 2106;
+const IDC_HK_ERA: i32 = 2107;
+const IDC_HK_SZ_UP: i32 = 2108;
+const IDC_HK_SZ_DN: i32 = 2109;
+const IDC_HK_OP_UP: i32 = 2110;
+const IDC_HK_OP_DN: i32 = 2111;
+
+// Event era multipliers (from War Thunder table: BS = x2.3)
+const ERAS: &[(&str, f64)] = &[
+    ("I-IV", 0.9),
+    ("V", 1.0),
+    ("VI", 1.1),
+    ("VII-IX", 1.2),
+];
+
+// Orange/gold scoreboard highlight (HSV: H 0..180, S/V 0..255)
+const ORANGE_H_LOW: u8 = 12;
+const ORANGE_H_HIGH: u8 = 32;
+const ORANGE_S_LOW: u8 = 65;
+const ORANGE_V_LOW: u8 = 105;
+
+const SB_Y_MIN: f32 = 0.22;
+const SB_Y_MAX: f32 = 0.88;
+const SCORE_COL_LEFT_X1: f32 = 0.175;
+const SCORE_COL_LEFT_X2: f32 = 0.228;
+const SCORE_COL_HALF_H: f32 = 0.0135;
+
+// Overlay (flush bottom-right, Arial 14 Bold matching timer.ahk + compact Event line above)
+const OVERLAY_W: i32 = 340;
+const OVERLAY_H: i32 = 52;
+const TRANS_COLORREF: COLORREF = COLORREF(0x00010101); // BGR #010101
+
+const DEATH_KEYWORDS: &[&str] = &[
+    "rozbił się",
+    "rozbila się",
+    "crashed",
+    "wysiadł",
+    "bailed",
+    "zniszczony",
+    "destroyed",
+];
+const KILL_KEYWORDS: &[&str] = &["zestrzelił", "shot down", "zniszczył", "destroyed"];
+
+// ---------------------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------------------
+
+fn default_target_points() -> i32 {
+    DEFAULT_TARGET_POINTS
+}
+fn default_event_mode_mult() -> f64 {
+    DEFAULT_EVENT_MODE_MULT
+}
+fn default_event_rank() -> String {
+    "I-IV".to_string()
+}
+fn default_true() -> bool {
+    true
+}
+fn default_sound_path() -> String {
+    "embedded".to_string()
+}
+fn default_minimap_size() -> i32 {
+    DEFAULT_MINIMAP_SIZE
+}
+fn default_minimap_opacity() -> u8 {
+    DEFAULT_MINIMAP_OPACITY
+}
+fn default_map_crop() -> [f32; 4] {
+    DEFAULT_MAP_CROP
+}
+fn default_hk_score() -> String { "Tab".to_string() }
+fn default_hk_reset() -> String { "Delete".to_string() }
+fn default_hk_base0() -> String { "Shift+Delete".to_string() }
+fn default_hk_exit() -> String { "Alt+Delete".to_string() }
+fn default_hk_map() -> String { "M".to_string() }
+fn default_hk_map_tog() -> String { "Insert".to_string() }
+fn default_hk_era() -> String { "End".to_string() }
+fn default_hk_sz_up() -> String { "PgUp".to_string() }
+fn default_hk_sz_dn() -> String { "PgDn".to_string() }
+fn default_hk_op_up() -> String { "Ctrl+PgUp".to_string() }
+fn default_hk_op_dn() -> String { "Ctrl+PgDn".to_string() }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Hotkeys {
+    #[serde(default = "default_hk_score")]
+    score: String,
+    #[serde(default = "default_hk_reset")]
+    reset: String,
+    #[serde(default = "default_hk_base0")]
+    base_zero: String,
+    #[serde(default = "default_hk_exit")]
+    exit: String,
+    #[serde(default = "default_hk_map")]
+    capture_map: String,
+    #[serde(default = "default_hk_map_tog")]
+    toggle_map: String,
+    #[serde(default = "default_hk_era")]
+    cycle_era: String,
+    #[serde(default = "default_hk_sz_up")]
+    map_bigger: String,
+    #[serde(default = "default_hk_sz_dn")]
+    map_smaller: String,
+    #[serde(default = "default_hk_op_up")]
+    map_opacity_up: String,
+    #[serde(default = "default_hk_op_dn")]
+    map_opacity_down: String,
+}
+
+impl Default for Hotkeys {
+    fn default() -> Self {
+        Self {
+            score: default_hk_score(),
+            reset: default_hk_reset(),
+            base_zero: default_hk_base0(),
+            exit: default_hk_exit(),
+            capture_map: default_hk_map(),
+            toggle_map: default_hk_map_tog(),
+            cycle_era: default_hk_era(),
+            map_bigger: default_hk_sz_up(),
+            map_smaller: default_hk_sz_dn(),
+            map_opacity_up: default_hk_op_up(),
+            map_opacity_down: default_hk_op_dn(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct HotkeySpec {
+    ctrl: bool,
+    shift: bool,
+    alt: bool,
+    vk: i32,
+}
+
+fn parse_hotkey(s: &str) -> Option<HotkeySpec> {
+    let mut ctrl = false;
+    let mut shift = false;
+    let mut alt = false;
+    let mut vk: Option<i32> = None;
+
+    for raw in s.split('+') {
+        let tok = raw.trim().to_ascii_lowercase();
+        if tok.is_empty() {
+            continue;
+        }
+        match tok.as_str() {
+            "ctrl" | "control" => ctrl = true,
+            "shift" => shift = true,
+            "alt" | "menu" => alt = true,
+            "tab" => vk = Some(VK_TAB.0 as i32),
+            "del" | "delete" => vk = Some(VK_DELETE.0 as i32),
+            "ins" | "insert" => vk = Some(VK_INSERT.0 as i32),
+            "home" => vk = Some(0x24),
+            "end" => vk = Some(VK_END.0 as i32),
+            "pgup" | "pageup" | "prior" => vk = Some(VK_PRIOR.0 as i32),
+            "pgdn" | "pagedown" | "next" => vk = Some(VK_NEXT.0 as i32),
+            "space" => vk = Some(0x20),
+            "enter" | "return" => vk = Some(0x0D),
+            "esc" | "escape" => vk = Some(0x1B),
+            "backspace" | "bksp" => vk = Some(0x08),
+            "up" => vk = Some(0x26),
+            "down" => vk = Some(0x28),
+            "left" => vk = Some(0x25),
+            "right" => vk = Some(0x27),
+            "pause" => vk = Some(0x13),
+            "scrolllock" => vk = Some(0x91),
+            "-" | "minus" => vk = Some(0xBD),
+            "=" | "equals" | "plus" => vk = Some(0xBB),
+            "," | "comma" => vk = Some(0xBC),
+            "." | "period" => vk = Some(0xBE),
+            t if t.starts_with('f') && t.len() >= 2 => {
+                if let Ok(n) = t[1..].parse::<i32>() {
+                    if (1..=12).contains(&n) {
+                        vk = Some(0x6F + n);
+                    }
+                }
+            }
+            t if t.starts_with("num") && t.len() >= 4 => {
+                let d = t.trim_start_matches("numpad").trim_start_matches("num");
+                if let Ok(n) = d.parse::<i32>() {
+                    if (0..=9).contains(&n) {
+                        vk = Some(0x60 + n);
+                    }
+                }
+            }
+            t if t.len() == 1 => {
+                let ch = t.as_bytes()[0];
+                if ch.is_ascii_lowercase() {
+                    vk = Some((ch - b'a' + b'A') as i32);
+                } else if ch.is_ascii_digit() {
+                    vk = Some(ch as i32);
+                }
+            }
+            _ => return None,
+        }
+    }
+
+    vk.map(|v| HotkeySpec { ctrl, shift, alt, vk: v })
+}
+
+unsafe fn is_hotkey_down(spec: Option<HotkeySpec>, ctrl: bool, shift: bool, alt: bool) -> bool {
+    let Some(sp) = spec else {
+        return false;
+    };
+    if sp.ctrl != ctrl || sp.shift != shift || sp.alt != alt {
+        return false;
+    }
+    (GetAsyncKeyState(sp.vk) as u16 & 0x8000) != 0
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Config {
+    #[serde(default)]
+    nick: String,
+    #[serde(default = "default_target_points")]
+    target_points: i32,
+    #[serde(default = "default_event_mode_mult")]
+    event_mode_mult: f64,
+    #[serde(default = "default_event_rank")]
+    event_rank: String,
+    #[serde(default = "default_true")]
+    show_event_points: bool,
+    #[serde(default = "default_true")]
+    sound_enabled: bool,
+    #[serde(default = "default_sound_path")]
+    sound_path: String,
+    #[serde(default = "default_true")]
+    minimap_enabled: bool,
+    #[serde(default = "default_minimap_size")]
+    minimap_size: i32,
+    #[serde(default = "default_minimap_opacity")]
+    minimap_opacity: u8,
+    #[serde(default = "default_map_crop")]
+    map_crop: [f32; 4],
+    #[serde(default = "default_true")]
+    log_cycles: bool,
+    #[serde(default)]
+    hotkeys: Hotkeys,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            nick: String::new(),
+            target_points: default_target_points(),
+            event_mode_mult: default_event_mode_mult(),
+            event_rank: default_event_rank(),
+            show_event_points: true,
+            sound_enabled: true,
+            sound_path: default_sound_path(),
+            minimap_enabled: true,
+            minimap_size: default_minimap_size(),
+            minimap_opacity: default_minimap_opacity(),
+            map_crop: default_map_crop(),
+            log_cycles: true,
+            hotkeys: Hotkeys::default(),
+        }
+    }
+}
+
+fn app_dir() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+fn config_path() -> PathBuf {
+    app_dir().join("wt_sim_tracker_config.json")
+}
+
+fn csv_path() -> PathBuf {
+    app_dir().join("wt_sim_cycles.csv")
+}
+
+fn save_config(cfg: &Config) {
+    let _ = std::fs::write(config_path(), serde_json::to_string_pretty(cfg).unwrap_or_default());
+}
+
+fn era_multiplier(rank: &str) -> f64 {
+    let norm = rank.trim().to_uppercase().replace('–', "-");
+    for (name, mult) in ERAS {
+        if *name == norm {
+            return *mult;
+        }
+    }
+    0.9
+}
+
+fn era_index(rank: &str) -> usize {
+    let norm = rank.trim().to_uppercase().replace('–', "-");
+    ERAS.iter().position(|(n, _)| *n == norm).unwrap_or(0)
+}
+
+fn next_era(rank: &str) -> &'static str {
+    ERAS[(era_index(rank) + 1) % ERAS.len()].0
+}
+
+fn load_or_prompt_config(cli_nick: Option<String>) -> Config {
+    let mut cfg: Config = std::fs::read_to_string(config_path())
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default();
+
+    let mut dirty = false;
+    if let Some(n) = cli_nick {
+        let trimmed = n.trim().to_string();
+        if !trimmed.is_empty() {
+            cfg.nick = trimmed;
+            dirty = true;
+        }
+    }
+
+    if cfg.nick.trim().is_empty() {
+        println!("\n=== Pierwsze uruchomienie ===");
+        println!("Podaj swoj dokladny nick w War Thunder (do wykrywania smierci w /hudmsg):");
+        print!("Nick w grze: ");
+        let _ = io::stdout().flush();
+        let mut line = String::new();
+        let _ = io::stdin().read_line(&mut line);
+        cfg.nick = if line.trim().is_empty() {
+            DEFAULT_NICK.to_string()
+        } else {
+            line.trim().to_string()
+        };
+        dirty = true;
+    }
+
+    cfg.target_points = cfg.target_points.max(1);
+    cfg.minimap_size = cfg.minimap_size.clamp(140, 720);
+    cfg.minimap_opacity = cfg.minimap_opacity.clamp(40, 255);
+
+    if dirty || !config_path().exists() {
+        save_config(&cfg);
+    }
+    println!(
+        "[CFG] nick={} | target={} | era={} (x{:.1}) | BS=x{:.1} | minimap={}px ({}%) | sound={} ({})",
+        cfg.nick,
+        cfg.target_points,
+        cfg.event_rank,
+        era_multiplier(&cfg.event_rank),
+        cfg.event_mode_mult,
+        cfg.minimap_size,
+        (cfg.minimap_opacity as f32 / 255.0 * 100.0).round() as u32,
+        if cfg.sound_enabled { "ON" } else { "OFF" },
+        if cfg.sound_path.is_empty() || cfg.sound_path == "embedded" || !Path::new(&cfg.sound_path).exists() {
+            "embedded MP3"
+        } else {
+            "custom file"
+        }
+    );
+    cfg
+}
+
+// ---------------------------------------------------------------------------
+// Embedded + Custom Native Sound Alerts (Win32 MCI for MP3/WAV + Beep fallback)
+// ---------------------------------------------------------------------------
+
+fn resolve_sound_file(cfg_path: &str) -> PathBuf {
+    let trimmed = cfg_path.trim();
+    if !trimmed.is_empty() && trimmed != "embedded" && Path::new(trimmed).exists() {
+        return PathBuf::from(trimmed);
+    }
+    let tmp = std::env::temp_dir().join("wt_sim_tracker_alert.mp3");
+    let need_write = std::fs::metadata(&tmp)
+        .map(|m| m.len() != EMBEDDED_SOUND.len() as u64)
+        .unwrap_or(true);
+    if need_write {
+        let _ = std::fs::write(&tmp, EMBEDDED_SOUND);
+    }
+    tmp
+}
+
+fn play_alert_sound(cfg: &Config, fallback_freq: u32, force: bool) {
+    if !force && !cfg.sound_enabled {
+        return;
+    }
+    let cfg_path = cfg.sound_path.clone();
+    thread::spawn(move || {
+        let target = resolve_sound_file(&cfg_path);
+        if target.exists() {
+            let escaped = target.to_string_lossy().replace('"', "");
+            let close_cmd: Vec<u16> = "close wt_sim_snd\0".encode_utf16().collect();
+            let open_cmd: Vec<u16> = format!("open \"{}\" type mpegvideo alias wt_sim_snd\0", escaped)
+                .encode_utf16()
+                .collect();
+            let play_cmd: Vec<u16> = "play wt_sim_snd from 0 wait\0".encode_utf16().collect();
+            unsafe {
+                mciSendStringW(close_cmd.as_ptr(), std::ptr::null_mut(), 0, std::ptr::null_mut());
+                let rc = mciSendStringW(
+                    open_cmd.as_ptr(),
+                    std::ptr::null_mut(),
+                    0,
+                    std::ptr::null_mut(),
+                );
+                if rc == 0 {
+                    mciSendStringW(
+                        play_cmd.as_ptr(),
+                        std::ptr::null_mut(),
+                        0,
+                        std::ptr::null_mut(),
+                    );
+                    mciSendStringW(
+                        close_cmd.as_ptr(),
+                        std::ptr::null_mut(),
+                        0,
+                        std::ptr::null_mut(),
+                    );
+                    return;
+                }
+            }
+        }
+        unsafe {
+            Beep(fallback_freq, 200);
+        }
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Cycle CSV Logger
+// ---------------------------------------------------------------------------
+
+fn log_cycle_csv(
+    cfg: &Config,
+    earned_pts: i32,
+    total_pts: i32,
+    duration_sec: f64,
+    reason: &str,
+) {
+    if !cfg.log_cycles {
+        return;
+    }
+    let path = csv_path();
+    let write_header = !path.exists();
+    let mult = cfg.event_mode_mult * era_multiplier(&cfg.event_rank);
+    let ev_cycle = (earned_pts as f64 * mult).round() as i32;
+    let ev_total = (total_pts as f64 * mult).round() as i32;
+
+    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&path) {
+        if write_header {
+            let _ = writeln!(
+                file,
+                "timestamp,nick,era,earned_pts,target_pts,total_pts,event_pts_cycle,event_pts_total,duration_sec,reason"
+            );
+        }
+        let _ = writeln!(
+            file,
+            "{},{},{},{},{},{},{},{},{:.0},{}",
+            local_timestamp(),
+            cfg.nick,
+            cfg.event_rank,
+            earned_pts,
+            cfg.target_points,
+            total_pts,
+            ev_cycle,
+            ev_total,
+            duration_sec.max(0.0),
+            reason
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Shared Tracker State
+// ---------------------------------------------------------------------------
+
+struct TrackerState {
+    cfg: Config,
+    timer_running: bool,
+    cycle_start: Option<Instant>,
+    total_score: Option<i32>,
+    baseline_score: Option<i32>,
+    api_connected: bool,
+    in_flight: bool,
+    status_flash: String,
+    status_flash_until: Option<Instant>,
+    alert_600_sent: bool,
+    alert_2m_sent: bool,
+    alert_30s_sent: bool,
+    minimap_src: Option<BgraImage>,
+    minimap_version: u64,
+    running: bool,
+}
+
+impl TrackerState {
+    fn new(cfg: Config) -> Self {
+        Self {
+            cfg,
+            timer_running: false,
+            cycle_start: None,
+            total_score: None,
+            baseline_score: None,
+            api_connected: false,
+            in_flight: false,
+            status_flash: String::new(),
+            status_flash_until: None,
+            alert_600_sent: false,
+            alert_2m_sent: false,
+            alert_30s_sent: false,
+            minimap_src: None,
+            minimap_version: 0,
+            running: true,
+        }
+    }
+
+    fn flash(&mut self, text: &str, secs: f64) {
+        self.status_flash = text.to_string();
+        self.status_flash_until = Some(Instant::now() + Duration::from_secs_f64(secs));
+    }
+
+    fn current_earned(&self) -> Option<i32> {
+        self.total_score
+            .map(|tot| (tot - self.baseline_score.unwrap_or(0)).max(0))
+    }
+
+    fn reset_alert_flags(&mut self) {
+        self.alert_600_sent = false;
+        self.alert_2m_sent = false;
+        self.alert_30s_sent = false;
+    }
+
+    fn log_current_if_meaningful(&self, reason: &str) {
+        if let Some(st) = self.cycle_start {
+            let dur = st.elapsed().as_secs_f64();
+            if dur >= 10.0 || reason == "15m_end" {
+                let total = self.total_score.unwrap_or(0);
+                let earned = (total - self.baseline_score.unwrap_or(0)).max(0);
+                log_cycle_csv(&self.cfg, earned, total, dur, reason);
+            }
+        }
+    }
+
+    fn reset_cycle(&mut self, set_baseline: bool, label: &str) {
+        self.cycle_start = Some(Instant::now());
+        self.timer_running = true;
+        if set_baseline {
+            self.baseline_score = self.total_score;
+        }
+        self.reset_alert_flags();
+        self.flash(label, 2.8);
+    }
+
+    fn event_pts(&self, pts: i32) -> i32 {
+        (pts as f64 * self.cfg.event_mode_mult * era_multiplier(&self.cfg.event_rank)).round() as i32
+    }
+
+    fn display_lines(&self) -> (Option<String>, COLORREF, String, COLORREF) {
+        let now = Instant::now();
+        let target = self.cfg.target_points;
+        let earned_opt = self.current_earned();
+        let goal_hit = earned_opt.map(|e| e >= target).unwrap_or(false);
+
+        let (timer_str, mut color) = if self.timer_running {
+            if let Some(st) = self.cycle_start {
+                let rem = (CYCLE_SECONDS - now.duration_since(st).as_secs_f64()).max(0.0);
+                let s = rem.ceil() as i32;
+                let c = if goal_hit {
+                    COLORREF(0x0000D7FF) // Gold (#FFD700)
+                } else if rem <= 30.0 {
+                    COLORREF(0x004444FF) // Red (#FF4444)
+                } else if rem <= 120.0 {
+                    COLORREF(0x0000AAFF) // Orange-yellow (#FFAA00)
+                } else {
+                    COLORREF(0x0000FF00) // Green (#00FF00)
+                };
+                (format!("{:02}:{:02}", s / 60, s % 60), c)
+            } else {
+                ("15:00".to_string(), COLORREF(0x0000FF00))
+            }
+        } else if self.api_connected {
+            ("15:00".to_string(), COLORREF(0x0000FF00))
+        } else {
+            ("--:--".to_string(), COLORREF(0x0000FF00))
+        };
+
+        if goal_hit && !self.timer_running {
+            color = COLORREF(0x0000D7FF);
+        }
+
+        let flash_active = self
+            .status_flash_until
+            .map(|u| now < u)
+            .unwrap_or(false)
+            && !self.status_flash.is_empty();
+
+        let main_line = if flash_active {
+            format!("{} {}", self.status_flash, timer_str)
+        } else if let Some(earned) = earned_opt {
+            format!("{}/{} {}", earned, target, timer_str)
+        } else {
+            timer_str
+        };
+
+        let top_line = if self.cfg.show_event_points {
+            let mult = era_multiplier(&self.cfg.event_rank);
+            if let Some(total) = self.total_score {
+                let earned = earned_opt.unwrap_or(0);
+                Some(format!(
+                    "EV +{} ({}) [{}]",
+                    self.event_pts(earned),
+                    self.event_pts(total),
+                    self.cfg.event_rank
+                ))
+            } else {
+                Some(format!(
+                    "EV [{} x{:.1}] BS x{:.1}",
+                    self.cfg.event_rank, mult, self.cfg.event_mode_mult
+                ))
+            }
+        } else {
+            None
+        };
+
+        let top_color = if goal_hit {
+            COLORREF(0x0000D7FF) // Gold
+        } else {
+            COLORREF(0x00FFCC66) // Soft cyan-lime
+        };
+
+        (top_line, top_color, main_line, color)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Win32 Native Screen Capture (BGRA8)
+// ---------------------------------------------------------------------------
+
+struct BgraImage {
+    width: usize,
+    height: usize,
+    data: Vec<u8>, // BGRA8, row-major top-down
+}
+
+impl BgraImage {
+    fn crop(&self, x1: usize, y1: usize, x2: usize, y2: usize) -> BgraImage {
+        let cx1 = x1.min(self.width);
+        let cy1 = y1.min(self.height);
+        let cx2 = x2.min(self.width).max(cx1);
+        let cy2 = y2.min(self.height).max(cy1);
+        let cw = cx2 - cx1;
+        let ch = cy2 - cy1;
+        let mut out = vec![0u8; cw * ch * 4];
+        for y in 0..ch {
+            let src_off = ((cy1 + y) * self.width + cx1) * 4;
+            let dst_off = y * cw * 4;
+            out[dst_off..dst_off + cw * 4]
+                .copy_from_slice(&self.data[src_off..src_off + cw * 4]);
+        }
+        BgraImage {
+            width: cw,
+            height: ch,
+            data: out,
+        }
+    }
+
+    fn resize_bilinear(&self, new_w: usize, new_h: usize) -> BgraImage {
+        if self.width == 0 || self.height == 0 || new_w == 0 || new_h == 0 {
+            return BgraImage {
+                width: 0,
+                height: 0,
+                data: Vec::new(),
+            };
+        }
+        let mut out = vec![0u8; new_w * new_h * 4];
+        let x_ratio = (self.width as f32) / (new_w as f32);
+        let y_ratio = (self.height as f32) / (new_h as f32);
+        for y in 0..new_h {
+            let sy = (y as f32 + 0.5) * y_ratio - 0.5;
+            let y0 = sy.floor().max(0.0) as usize;
+            let y1 = (y0 + 1).min(self.height - 1);
+            let wy = (sy - y0 as f32).clamp(0.0, 1.0);
+            for x in 0..new_w {
+                let sx = (x as f32 + 0.5) * x_ratio - 0.5;
+                let x0 = sx.floor().max(0.0) as usize;
+                let x1 = (x0 + 1).min(self.width - 1);
+                let wx = (sx - x0 as f32).clamp(0.0, 1.0);
+
+                let i00 = (y0 * self.width + x0) * 4;
+                let i10 = (y0 * self.width + x1) * 4;
+                let i01 = (y1 * self.width + x0) * 4;
+                let i11 = (y1 * self.width + x1) * 4;
+                let di = (y * new_w + x) * 4;
+
+                for c in 0..3 {
+                    let top = self.data[i00 + c] as f32 * (1.0 - wx)
+                        + self.data[i10 + c] as f32 * wx;
+                    let bot = self.data[i01 + c] as f32 * (1.0 - wx)
+                        + self.data[i11 + c] as f32 * wx;
+                    out[di + c] = (top * (1.0 - wy) + bot * wy).round().clamp(0.0, 255.0) as u8;
+                }
+                out[di + 3] = 255;
+            }
+        }
+        BgraImage {
+            width: new_w,
+            height: new_h,
+            data: out,
+        }
+    }
+}
+
+fn capture_screen() -> Option<BgraImage> {
+    unsafe {
+        let w = GetSystemMetrics(SM_CXSCREEN);
+        let h = GetSystemMetrics(SM_CYSCREEN);
+        if w <= 0 || h <= 0 {
+            return None;
+        }
+        let hdc_screen = GetDC(HWND::default());
+        let hdc_mem = CreateCompatibleDC(hdc_screen);
+        let hbmp = CreateCompatibleBitmap(hdc_screen, w, h);
+        let old = SelectObject(hdc_mem, HGDIOBJ(hbmp.0));
+
+        let ok = BitBlt(hdc_mem, 0, 0, w, h, hdc_screen, 0, 0, SRCCOPY).is_ok();
+        let mut buf = vec![0u8; (w as usize) * (h as usize) * 4];
+        if ok {
+            let mut bi = BITMAPINFO {
+                bmiHeader: BITMAPINFOHEADER {
+                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                    biWidth: w,
+                    biHeight: -h,
+                    biPlanes: 1,
+                    biBitCount: 32,
+                    biCompression: BI_RGB.0,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            GetDIBits(
+                hdc_mem,
+                hbmp,
+                0,
+                h as u32,
+                Some(buf.as_mut_ptr() as *mut _),
+                &mut bi,
+                DIB_RGB_COLORS,
+            );
+        }
+
+        SelectObject(hdc_mem, old);
+        let _ = DeleteObject(HGDIOBJ(hbmp.0));
+        let _ = DeleteDC(hdc_mem);
+        ReleaseDC(HWND::default(), hdc_screen);
+
+        if ok {
+            Some(BgraImage {
+                width: w as usize,
+                height: h as usize,
+                data: buf,
+            })
+        } else {
+            None
+        }
+    }
+}
+
+/// Scores how strongly a cropped square matches WT's 8x8 dark tactical map grid.
+fn map_grid_score(crop: &BgraImage) -> (usize, usize) {
+    if crop.width < 120 || crop.height < 120 {
+        return (0, 0);
+    }
+    let w = crop.width;
+    let h = crop.height;
+    let luma = |x: usize, y: usize| -> f32 {
+        let i = (y * w + x) * 4;
+        0.114 * crop.data[i] as f32 + 0.587 * crop.data[i + 1] as f32 + 0.299 * crop.data[i + 2] as f32
+    };
+
+    let mut sum = 0.0f32;
+    let mut cnt = 0usize;
+    let step = (w / 24).max(1);
+    for y in (0..h).step_by(step) {
+        for x in (0..w).step_by(step) {
+            sum += luma(x, y);
+            cnt += 1;
+        }
+    }
+    let avg = sum / cnt.max(1) as f32;
+    if !(12.0..=170.0).contains(&avg) {
+        return (0, 0);
+    }
+
+    let mut v_hits = 0usize;
+    let sample_step_y = (h / 40).max(1);
+    for k in 1..8usize {
+        let cx = (w * k) / 8;
+        let lx = cx.saturating_sub(6);
+        let rx = (cx + 6).min(w - 1);
+        let mut line_sum = 0.0f32;
+        let mut nbr_sum = 0.0f32;
+        let mut n = 0usize;
+        for y in (8..h - 8).step_by(sample_step_y) {
+            line_sum += luma(cx, y).min(luma(cx.saturating_sub(1), y)).min(luma((cx + 1).min(w - 1), y));
+            nbr_sum += 0.5 * (luma(lx, y) + luma(rx, y));
+            n += 1;
+        }
+        if n > 0 && (nbr_sum / n as f32) - (line_sum / n as f32) > 6.5 {
+            v_hits += 1;
+        }
+    }
+
+    let mut h_hits = 0usize;
+    let sample_step_x = (w / 40).max(1);
+    for k in 1..8usize {
+        let cy = (h * k) / 8;
+        let ty = cy.saturating_sub(6);
+        let by = (cy + 6).min(h - 1);
+        let mut line_sum = 0.0f32;
+        let mut nbr_sum = 0.0f32;
+        let mut n = 0usize;
+        for x in (8..w - 8).step_by(sample_step_x) {
+            line_sum += luma(x, cy).min(luma(x, cy.saturating_sub(1))).min(luma(x, (cy + 1).min(h - 1)));
+            nbr_sum += 0.5 * (luma(x, ty) + luma(x, by));
+            n += 1;
+        }
+        if n > 0 && (nbr_sum / n as f32) - (line_sum / n as f32) > 6.5 {
+            h_hits += 1;
+        }
+    }
+
+    (v_hits, h_hits)
+}
+
+/// Counts bright white/light pixels in interior (helps pick frame where blinking player marker is ON).
+fn count_bright_marker_px(crop: &BgraImage) -> usize {
+    let w = crop.width;
+    let h = crop.height;
+    let x1 = w / 12;
+    let x2 = w - w / 12;
+    let y1 = h / 12;
+    let y2 = h - h / 12;
+    let mut cnt = 0usize;
+    for y in (y1..y2).step_by(2) {
+        for x in (x1..x2).step_by(2) {
+            let i = (y * w + x) * 4;
+            let b = crop.data[i];
+            let g = crop.data[i + 1];
+            let r = crop.data[i + 2];
+            if r >= 210 && g >= 210 && b >= 210 {
+                cnt += 1;
+            }
+        }
+    }
+    cnt
+}
+
+/// Tries configured spawn-menu crop and common in-flight map positions (16:10 & 16:9).
+fn find_best_map_crop(img: &BgraImage, configured: [f32; 4], force: bool) -> Option<(BgraImage, &'static str)> {
+    let w = img.width as f32;
+    let h = img.height as f32;
+    let crop_of = |r: [f32; 4]| -> BgraImage {
+        img.crop(
+            (w * r[0]) as usize,
+            (h * r[1]) as usize,
+            (w * r[2]) as usize,
+            (h * r[3]) as usize,
+        )
+    };
+
+    let candidates: [([f32; 4], &'static str); 5] = [
+        (configured, "config"),
+        ([0.255, 0.155, 0.745, 0.945], "center_16x10"),
+        ([0.300, 0.155, 0.790, 0.945], "mid_right_16x10"),
+        ([0.275, 0.160, 0.725, 0.960], "center_16x9"),
+        ([0.045, 0.155, 0.535, 0.945], "left_16x10"),
+    ];
+
+    let mut best: Option<(usize, BgraImage, &'static str)> = None;
+    for (rect, name) in candidates {
+        let c = crop_of(rect);
+        let (vh, hh) = map_grid_score(&c);
+        if vh >= 2 && hh >= 2 {
+            let score = vh + hh;
+            if best.as_ref().map(|b| score > b.0).unwrap_or(true) {
+                best = Some((score, c, name));
+            }
+        }
+    }
+
+    if let Some((_, c, name)) = best {
+        return Some((c, name));
+    }
+    if force {
+        return Some((crop_of(configured), "forced"));
+    }
+    None
+}
+
+fn is_wt_foreground() -> bool {
+    unsafe {
+        let hwnd = GetForegroundWindow();
+        if hwnd.0.is_null() {
+            return false;
+        }
+        let mut title = [0u16; 512];
+        let len = GetWindowTextW(hwnd, &mut title);
+        if len <= 0 {
+            return false;
+        }
+        String::from_utf16_lossy(&title[..len as usize])
+            .to_lowercase()
+            .contains("war thunder")
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Pure Rust BGR -> HSV (0..180, 0..255, 0..255)
+// ---------------------------------------------------------------------------
+
+#[inline]
+fn bgr_to_hsv(b: u8, g: u8, r: u8) -> (u8, u8, u8) {
+    let rf = r as f32 / 255.0;
+    let gf = g as f32 / 255.0;
+    let bf = b as f32 / 255.0;
+    let cmax = rf.max(gf).max(bf);
+    let cmin = rf.min(gf).min(bf);
+    let diff = cmax - cmin;
+    let h = if diff < 1e-6 {
+        0.0
+    } else if (cmax - rf).abs() < 1e-6 {
+        (60.0 * ((gf - bf) / diff) + 360.0) % 360.0
+    } else if (cmax - gf).abs() < 1e-6 {
+        (60.0 * ((bf - rf) / diff) + 120.0) % 360.0
+    } else {
+        (60.0 * ((rf - gf) / diff) + 240.0) % 360.0
+    };
+    let s = if cmax < 1e-6 { 0.0 } else { diff / cmax };
+    (
+        (h * 0.5).clamp(0.0, 180.0) as u8,
+        (s * 255.0).clamp(0.0, 255.0) as u8,
+        (cmax * 255.0).clamp(0.0, 255.0) as u8,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Native In-Process Windows.Media.Ocr
+// ---------------------------------------------------------------------------
+
+struct WinOcr {
+    engine: OcrEngine,
+    debug: bool,
+}
+
+impl WinOcr {
+    fn new(debug: bool) -> Result<Self, String> {
+        let engine = OcrEngine::TryCreateFromUserProfileLanguages()
+            .map_err(|e| format!("Windows OCR unavailable: {e}"))?;
+        let lang = engine
+            .RecognizerLanguage()
+            .and_then(|l| l.LanguageTag())
+            .unwrap_or_else(|_| HSTRING::from("unknown"));
+        println!("[OCR] Native Windows.Media.Ocr ready (lang={})", lang);
+        Ok(Self { engine, debug })
+    }
+
+    fn recognize(&self, img: &BgraImage) -> String {
+        if img.width == 0 || img.height == 0 {
+            return String::new();
+        }
+        let byte_len = img.data.len() as u32;
+        let buffer = match Buffer::Create(byte_len) {
+            Ok(b) => b,
+            Err(_) => return String::new(),
+        };
+        if buffer.SetLength(byte_len).is_err() {
+            return String::new();
+        }
+        let raw_ibuf: IBuffer = match buffer.cast() {
+            Ok(b) => b,
+            Err(_) => return String::new(),
+        };
+        unsafe {
+            let access: IBufferByteAccess = match raw_ibuf.cast() {
+                Ok(a) => a,
+                Err(_) => return String::new(),
+            };
+            if let Ok(ptr) = access.Buffer() {
+                std::ptr::copy_nonoverlapping(img.data.as_ptr(), ptr, img.data.len());
+            } else {
+                return String::new();
+            }
+        }
+        let bmp = match SoftwareBitmap::CreateCopyWithAlphaFromBuffer(
+            &raw_ibuf,
+            BitmapPixelFormat::Bgra8,
+            img.width as i32,
+            img.height as i32,
+            BitmapAlphaMode::Premultiplied,
+        ) {
+            Ok(b) => b,
+            Err(_) => return String::new(),
+        };
+        let op = match self.engine.RecognizeAsync(&bmp) {
+            Ok(o) => o,
+            Err(_) => return String::new(),
+        };
+        match op.get() {
+            Ok(res) => res.Text().map(|s| s.to_string()).unwrap_or_default(),
+            Err(_) => String::new(),
+        }
+    }
+
+    fn check_do_boju_buttons(&self, full: &BgraImage) -> (bool, bool) {
+        let w = full.width;
+        let h = full.height;
+
+        let check_crop = |crop: &BgraImage, label: &str| -> bool {
+            if crop.width < 10 || crop.height < 10 {
+                return false;
+            }
+            let up = crop.resize_bilinear((crop.width * 2).max(200), (crop.height * 2).max(80));
+            let raw = self.recognize(&up);
+            let txt = raw.to_lowercase().replace(' ', "");
+            let hit = ["doboj", "dooju", "boju", "oju", "boj", "boi", "anul"]
+                .iter()
+                .any(|k| txt.contains(k));
+            if self.debug {
+                println!("[DBG] {}: {:?} -> hit={}", label, raw.trim(), hit);
+            }
+            hit
+        };
+
+        let br = full.crop(
+            (w as f32 * 0.760) as usize,
+            (h as f32 * 0.948) as usize,
+            (w as f32 * 0.865) as usize,
+            (h as f32 * 0.992) as usize,
+        );
+        let br_vis = check_crop(&br, "br_btn");
+        if br_vis {
+            return (false, true);
+        }
+
+        let sy1 = (h as f32 * 0.040) as usize;
+        let sy2 = (h as f32 * 0.095) as usize;
+        let sx1 = (w as f32 * 0.020) as usize;
+        let sx2 = (w as f32 * 0.850) as usize;
+        let sh = sy2.saturating_sub(sy1);
+        let sw = sx2.saturating_sub(sx1);
+        let mut col_hits = vec![false; sw];
+        let min_col_px = (sh as f32 * 0.35).max(6.0) as usize;
+
+        for x in 0..sw {
+            let mut cnt = 0usize;
+            for y in 0..sh {
+                let i = ((sy1 + y) * w + (sx1 + x)) * 4;
+                let (hh, ss, vv) = bgr_to_hsv(full.data[i], full.data[i + 1], full.data[i + 2]);
+                if (hh <= 16 || hh >= 168) && ss >= 85 && vv >= 95 {
+                    cnt += 1;
+                }
+            }
+            col_hits[x] = cnt > min_col_px;
+        }
+
+        let min_bw = (w as f32 * 0.045) as usize;
+        let mut start: Option<usize> = None;
+        let mut idx = 0usize;
+        let mut top_vis = false;
+        for x in 0..=sw {
+            let active = x < sw && col_hits[x];
+            if active && start.is_none() {
+                start = Some(x);
+            } else if !active {
+                if let Some(st) = start.take() {
+                    if x - st >= min_bw {
+                        idx += 1;
+                        let cand = full.crop(
+                            sx1 + st.saturating_sub(4),
+                            sy1,
+                            (sx1 + x + 4).min(sx2),
+                            sy2,
+                        );
+                        if check_crop(&cand, &format!("top_cand_{}", idx)) {
+                            top_vis = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        (top_vis, br_vis)
+    }
+
+    fn read_score(&self, full: &BgraImage) -> (Option<i32>, String) {
+        let w = full.width;
+        let h = full.height;
+        let y_start = (h as f32 * SB_Y_MIN) as usize;
+        let y_end = (h as f32 * SB_Y_MAX) as usize;
+        let sh = y_end.saturating_sub(y_start);
+        if sh == 0 || w == 0 {
+            return (None, "empty_img".to_string());
+        }
+
+        let mut row_counts_l = vec![0usize; sh];
+        let mut mask = vec![false; sh * w];
+        for y in 0..sh {
+            let row_off = (y_start + y) * w;
+            let mut cnt_l = 0usize;
+            for x in 0..w / 2 {
+                let i = (row_off + x) * 4;
+                let (hh, ss, vv) = bgr_to_hsv(full.data[i], full.data[i + 1], full.data[i + 2]);
+                if hh >= ORANGE_H_LOW && hh <= ORANGE_H_HIGH && ss >= ORANGE_S_LOW && vv >= ORANGE_V_LOW {
+                    mask[y * w + x] = true;
+                    cnt_l += 1;
+                }
+            }
+            row_counts_l[y] = cnt_l;
+        }
+
+        let scale_w = w as f32 / 2000.0;
+        let min_row_px = (32.0 * scale_w).max(18.0) as usize;
+        let min_band_px = (240.0 * scale_w).max(140.0) as usize;
+        let min_reg_px = (25.0 * scale_w).max(12.0) as usize;
+
+        let (peak_y, &peak_cnt) = match row_counts_l.iter().enumerate().max_by_key(|(_, c)| *c) {
+            Some(v) => v,
+            None => return (None, "no_orange_row".to_string()),
+        };
+        if peak_cnt < min_row_px {
+            return (None, "no_orange_row".to_string());
+        }
+
+        let band_half = (0.012 * h as f32).max(10.0) as usize;
+        let by1 = peak_y.saturating_sub(band_half);
+        let by2 = (peak_y + band_half).min(sh);
+
+        let sc_x1 = (w as f32 * SCORE_COL_LEFT_X1) as usize;
+        let sc_x2 = (w as f32 * SCORE_COL_LEFT_X2) as usize;
+        let nm_x1 = (w as f32 * 0.36) as usize;
+        let nm_x2 = (w as f32 * 0.50) as usize;
+
+        let mut band_px = 0usize;
+        let mut score_px = 0usize;
+        let mut name_px = 0usize;
+        let mut min_x = w;
+        let mut max_x = 0usize;
+        let mut wy_sum = 0.0f64;
+
+        for y in by1..by2 {
+            let mut row_px = 0usize;
+            for x in 0..w / 2 {
+                if mask[y * w + x] {
+                    row_px += 1;
+                    min_x = min_x.min(x);
+                    max_x = max_x.max(x);
+                    if x >= sc_x1 && x < sc_x2 {
+                        score_px += 1;
+                    }
+                    if x >= nm_x1 && x < nm_x2 {
+                        name_px += 1;
+                    }
+                }
+            }
+            band_px += row_px;
+            wy_sum += (y as f64) * (row_px as f64);
+        }
+
+        if band_px < min_band_px || max_x <= min_x {
+            return (None, "no_orange_row".to_string());
+        }
+        let span_ratio = (max_x - min_x) as f32 / w as f32;
+        if span_ratio < 0.36 || score_px < min_reg_px || name_px < min_reg_px {
+            return (None, "no_orange_row".to_string());
+        }
+
+        let center_y = y_start + (wy_sum / band_px as f64).round() as usize;
+        let half_h = (h as f32 * SCORE_COL_HALF_H).max(12.0) as usize;
+        let crop = full.crop(sc_x1, center_y.saturating_sub(half_h), sc_x2, center_y + half_h);
+        let up = crop.resize_bilinear((crop.width * 3).max(220), (crop.height * 3).max(80));
+        let raw = self.recognize(&up);
+
+        let mut digits = String::new();
+        for ch in raw.chars() {
+            match ch {
+                '0'..='9' => digits.push(ch),
+                '。' | '〇' | '○' | 'o' | 'O' => digits.push('0'),
+                _ => {}
+            }
+        }
+        if digits.is_empty() {
+            if score_px <= 120 {
+                return (Some(0), format!("ok_lone_zero({:?})", raw.trim()));
+            }
+            return (None, format!("no_digits({:?})", raw.trim()));
+        }
+        match digits.parse::<i32>() {
+            Ok(val) => (Some(val), format!("ok(score_px={})", score_px)),
+            Err(_) => (None, format!("parse_err({})", digits)),
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Minimal Raw HTTP GET Client
+// ---------------------------------------------------------------------------
+
+fn http_get_body(path: &str, timeout_ms: u64) -> Option<String> {
+    let addr: SocketAddr = WT_ADDR.parse().ok()?;
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(timeout_ms)).ok()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(timeout_ms)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(timeout_ms)));
+    let req = format!(
+        "GET {} HTTP/1.0\r\nHost: 127.0.0.1:8111\r\nConnection: close\r\n\r\n",
+        path
+    );
+    stream.write_all(req.as_bytes()).ok()?;
+    let mut resp = Vec::new();
+    stream.read_to_end(&mut resp).ok()?;
+    let split = resp.windows(4).position(|w| w == b"\r\n\r\n")?;
+    let header = String::from_utf8_lossy(&resp[..split]);
+    if !header.starts_with("HTTP/1.") || !header.contains(" 200") {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&resp[split + 4..]).to_string())
+}
+
+fn is_player_death_msg(msg: &str, nick_lower: &str) -> bool {
+    if nick_lower.is_empty() {
+        return false;
+    }
+    let ml = msg.to_lowercase();
+    if !ml.contains(nick_lower) {
+        return false;
+    }
+    if ml.starts_with(nick_lower) && DEATH_KEYWORDS.iter().any(|k| ml.contains(k)) {
+        return true;
+    }
+    for k in KILL_KEYWORDS {
+        if let Some(idx) = ml.find(k) {
+            if ml[idx + k.len()..].contains(nick_lower) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+// ---------------------------------------------------------------------------
+// Background Map Capture Helper (instant M capture, no flicker)
+// ---------------------------------------------------------------------------
+
+fn capture_minimap_snapshot(state: &Arc<Mutex<TrackerState>>, _force: bool, _debug: bool) {
+    let crop_rect = state.lock().unwrap().cfg.map_crop;
+    thread::sleep(Duration::from_millis(200));
+
+    let chosen = capture_screen().map(|img| {
+        let w = img.width as f32;
+        let h = img.height as f32;
+        img.crop(
+            (w * crop_rect[0]) as usize,
+            (h * crop_rect[1]) as usize,
+            (w * crop_rect[2]) as usize,
+            (h * crop_rect[3]) as usize,
+        )
+    });
+
+    if let Some(map_crop) = chosen {
+        let mut st = state.lock().unwrap();
+        st.minimap_src = Some(map_crop);
+        st.minimap_version = st.minimap_version.wrapping_add(1);
+        st.flash("MAPA ZAPISANA", 1.5);
+        println!("[MAP] Saved tactical map snapshot");
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Background Worker
+// ---------------------------------------------------------------------------
+
+fn start_worker(state: Arc<Mutex<TrackerState>>, nick: String, debug: bool) {
+    thread::spawn(move || {
+        unsafe {
+            let _ = RoInitialize(RO_INIT_MULTITHREADED);
+        }
+        let ocr = match WinOcr::new(debug) {
+            Ok(o) => o,
+            Err(e) => {
+                eprintln!("[ERROR] {}", e);
+                return;
+            }
+        };
+
+        let nick_lower = nick.trim().to_lowercase();
+        let mut last_dmg_id: i64 = 0;
+        if let Some(body) = http_get_body("/hudmsg?lastEvt=0&lastDmg=0", 500) {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
+                if let Some(arr) = v.get("damage").and_then(|d| d.as_array()) {
+                    for d in arr {
+                        if let Some(id) = d.get("id").and_then(|x| x.as_i64()) {
+                            last_dmg_id = last_dmg_id.max(id);
+                        }
+                    }
+                }
+            }
+        }
+
+        {
+            let hk = state.lock().unwrap().cfg.hotkeys.clone();
+            println!(
+                "[HOTKEYS] {}=score | {}=reset 15:00 | {}=base 0 | {}=exit",
+                hk.score, hk.reset, hk.base_zero, hk.exit
+            );
+            println!(
+                "[HOTKEYS] {}=save mini-map | {}=toggle map | {}=cycle era",
+                hk.capture_map, hk.toggle_map, hk.cycle_era
+            );
+            println!(
+                "[HOTKEYS] {}/{}=map size | {}/{}=map opacity | Tray=settings",
+                hk.map_bigger, hk.map_smaller, hk.map_opacity_up, hk.map_opacity_down
+            );
+        }
+
+        let mut in_menu = false;
+        let mut initialized = false;
+        let mut last_ocr_tick = Instant::now() - Duration::from_secs(2);
+        let mut prev_hk = [false; 11];
+        let mut last_tab_run = Instant::now() - Duration::from_secs(1);
+
+        loop {
+            if !state.lock().unwrap().running {
+                break;
+            }
+
+            // Timer rollover & 2:00 / 0:30 sound alerts
+            {
+                let mut st = state.lock().unwrap();
+                if st.timer_running {
+                    if let Some(cs) = st.cycle_start {
+                        let elapsed = cs.elapsed().as_secs_f64();
+                        let rem = CYCLE_SECONDS - elapsed;
+                        if rem <= 0.0 {
+                            let cfg = st.cfg.clone();
+                            let total = st.total_score.unwrap_or(0);
+                            let earned = (total - st.baseline_score.unwrap_or(0)).max(0);
+                            log_cycle_csv(&cfg, earned, total, elapsed, "15m_end");
+                            st.baseline_score = st.total_score;
+                            st.cycle_start = Some(Instant::now());
+                            st.reset_alert_flags();
+                            st.flash("NOWY CYKL", 2.8);
+                            println!(
+                                "[CYCLE] 15:00 finished -> logged {}/{} | new base={:?} | 15:00 restarted",
+                                earned, cfg.target_points, st.baseline_score
+                            );
+                            play_alert_sound(&cfg, 1000, false);
+                        } else if rem <= 30.0 && !st.alert_30s_sent {
+                            st.alert_30s_sent = true;
+                            let cfg = st.cfg.clone();
+                            println!("[ALERT] 0:30 remaining!");
+                            play_alert_sound(&cfg, 1100, false);
+                        } else if rem <= 120.0 && !st.alert_2m_sent {
+                            st.alert_2m_sent = true;
+                            let cfg = st.cfg.clone();
+                            println!("[ALERT] 2:00 remaining!");
+                            play_alert_sound(&cfg, 880, false);
+                        }
+                    }
+                }
+            }
+
+            // Fast configurable hotkey polling (50ms)
+            unsafe {
+                let ctrl_down = (GetAsyncKeyState(VK_CONTROL.0 as i32) as u16 & 0x8000) != 0;
+                let shift_down = (GetAsyncKeyState(VK_SHIFT.0 as i32) as u16 & 0x8000) != 0;
+                let alt_down = (GetAsyncKeyState(VK_MENU.0 as i32) as u16 & 0x8000) != 0;
+
+                let hk = state.lock().unwrap().cfg.hotkeys.clone();
+                let specs = [
+                    parse_hotkey(&hk.score),
+                    parse_hotkey(&hk.reset),
+                    parse_hotkey(&hk.base_zero),
+                    parse_hotkey(&hk.exit),
+                    parse_hotkey(&hk.capture_map),
+                    parse_hotkey(&hk.toggle_map),
+                    parse_hotkey(&hk.cycle_era),
+                    parse_hotkey(&hk.map_bigger),
+                    parse_hotkey(&hk.map_smaller),
+                    parse_hotkey(&hk.map_opacity_up),
+                    parse_hotkey(&hk.map_opacity_down),
+                ];
+
+                let cur = [
+                    is_hotkey_down(specs[0], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[1], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[2], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[3], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[4], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[5], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[6], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[7], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[8], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[9], ctrl_down, shift_down, alt_down),
+                    is_hotkey_down(specs[10], ctrl_down, shift_down, alt_down),
+                ];
+
+                let pressed = |idx: usize| cur[idx] && !prev_hk[idx];
+
+                // Exit
+                if pressed(3) {
+                    println!("[KEY] {} -> Exiting...", hk.exit);
+                    state.lock().unwrap().running = false;
+                    break;
+                }
+                // Baseline = 0
+                if pressed(2) {
+                    let mut st = state.lock().unwrap();
+                    st.baseline_score = Some(0);
+                    st.flash("BAZA = 0", 2.0);
+                    println!("[KEY] {} -> baseline=0", hk.base_zero);
+                }
+                // Reset 15:00
+                if pressed(1) {
+                    let mut st = state.lock().unwrap();
+                    st.log_current_if_meaningful("manual_reset");
+                    st.reset_cycle(true, "RESET 15:00");
+                    println!("[KEY] {} -> reset 15:00, baseline={:?}", hk.reset, st.baseline_score);
+                }
+                // Toggle mini-map
+                if pressed(5) {
+                    let mut st = state.lock().unwrap();
+                    st.cfg.minimap_enabled = !st.cfg.minimap_enabled;
+                    save_config(&st.cfg);
+                    let on = st.cfg.minimap_enabled;
+                    st.flash(if on { "MAPA ON" } else { "MAPA OFF" }, 1.6);
+                    println!("[MAP] toggled -> {}", if on { "ON" } else { "OFF" });
+                }
+                // Cycle era
+                if pressed(6) {
+                    let mut st = state.lock().unwrap();
+                    let next = next_era(&st.cfg.event_rank);
+                    st.cfg.event_rank = next.to_string();
+                    save_config(&st.cfg);
+                    let mult = era_multiplier(&st.cfg.event_rank);
+                    st.flash(&format!("ERA {}", next), 1.8);
+                    println!("[EVENT] Era -> {} (x{:.1})", next, mult);
+                }
+                // Mini-map bigger
+                if pressed(7) {
+                    let mut st = state.lock().unwrap();
+                    st.cfg.minimap_size = (st.cfg.minimap_size + 40).clamp(140, 720);
+                    let sz = st.cfg.minimap_size;
+                    st.flash(&format!("MAP {}px", sz), 1.2);
+                    st.minimap_version = st.minimap_version.wrapping_add(1);
+                    save_config(&st.cfg);
+                    println!("[MAP] size -> {}px", sz);
+                }
+                // Mini-map smaller
+                if pressed(8) {
+                    let mut st = state.lock().unwrap();
+                    st.cfg.minimap_size = (st.cfg.minimap_size - 40).clamp(140, 720);
+                    let sz = st.cfg.minimap_size;
+                    st.flash(&format!("MAP {}px", sz), 1.2);
+                    st.minimap_version = st.minimap_version.wrapping_add(1);
+                    save_config(&st.cfg);
+                    println!("[MAP] size -> {}px", sz);
+                }
+                // Opacity up
+                if pressed(9) {
+                    let mut st = state.lock().unwrap();
+                    st.cfg.minimap_opacity = st.cfg.minimap_opacity.saturating_add(25).clamp(40, 255);
+                    let pct = (st.cfg.minimap_opacity as f32 / 255.0 * 100.0).round() as u32;
+                    st.flash(&format!("OPAC {}%", pct), 1.2);
+                    st.minimap_version = st.minimap_version.wrapping_add(1);
+                    save_config(&st.cfg);
+                    println!("[MAP] opacity -> {} ({}%)", st.cfg.minimap_opacity, pct);
+                }
+                // Opacity down
+                if pressed(10) {
+                    let mut st = state.lock().unwrap();
+                    st.cfg.minimap_opacity = st.cfg.minimap_opacity.saturating_sub(25).clamp(40, 255);
+                    let pct = (st.cfg.minimap_opacity as f32 / 255.0 * 100.0).round() as u32;
+                    st.flash(&format!("OPAC {}%", pct), 1.2);
+                    st.minimap_version = st.minimap_version.wrapping_add(1);
+                    save_config(&st.cfg);
+                    println!("[MAP] opacity -> {} ({}%)", st.cfg.minimap_opacity, pct);
+                }
+                // Capture mini-map
+                if pressed(4) && is_wt_foreground() {
+                    capture_minimap_snapshot(&state, true, debug);
+                }
+                // Read scoreboard score
+                if pressed(0) && last_tab_run.elapsed() > Duration::from_millis(450) {
+                    last_tab_run = Instant::now();
+                    thread::sleep(Duration::from_millis(100));
+                    let t0 = Instant::now();
+                    if let Some(img) = capture_screen() {
+                        let (score, reason) = ocr.read_score(&img);
+                        let ms = t0.elapsed().as_millis();
+                        if let Some(sc) = score {
+                            let mut play_goal = false;
+                            let mut cfg_copy = None;
+                            {
+                                let mut st = state.lock().unwrap();
+                                if let Some(b) = st.baseline_score {
+                                    if sc < b {
+                                        st.baseline_score = Some(sc);
+                                    }
+                                } else {
+                                    st.baseline_score = Some(sc);
+                                    st.flash(&format!("BAZA: {}", sc), 2.0);
+                                }
+                                st.total_score = Some(sc);
+                                let base = st.baseline_score.unwrap_or(0);
+                                let earned = (sc - base).max(0);
+                                let target = st.cfg.target_points;
+                                let ev_c = st.event_pts(earned);
+                                let ev_t = st.event_pts(sc);
+                                println!(
+                                    "[TAB] total={} | base={} | earned={}/{} | EV=+{} ({}) [{}] | {}ms",
+                                    sc, base, earned, target, ev_c, ev_t, st.cfg.event_rank, ms
+                                );
+                                if earned >= target && !st.alert_600_sent {
+                                    st.alert_600_sent = true;
+                                    st.flash(&format!("{}+ OK!", target), 2.6);
+                                    play_goal = true;
+                                    cfg_copy = Some(st.cfg.clone());
+                                }
+                            }
+                            if play_goal {
+                                if let Some(c) = cfg_copy {
+                                    println!("[ALERT] Target reached ({}+ pkt)!", c.target_points);
+                                    play_alert_sound(&c, 1320, false);
+                                }
+                            }
+                        } else if reason != "no_orange_row" {
+                            println!("[TAB] OCR skipped: {} ({}ms)", reason, ms);
+                        }
+                    }
+                }
+                prev_hk = cur;
+            }
+
+            // 1.0s API + 'Do boju!' check
+            if last_ocr_tick.elapsed() >= Duration::from_secs(1) {
+                last_ocr_tick = Instant::now();
+
+                let mut connected = false;
+                let mut valid = false;
+                if let Some(body) = http_get_body("/state", 350) {
+                    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
+                        connected = true;
+                        valid = v.get("valid").and_then(|x| x.as_bool()).unwrap_or(false);
+                    }
+                }
+                {
+                    let mut st = state.lock().unwrap();
+                    st.api_connected = connected;
+                    st.in_flight = valid;
+                }
+
+                if connected {
+                    if let Some(body) = http_get_body(&format!("/hudmsg?lastEvt=0&lastDmg={}", last_dmg_id), 350) {
+                        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
+                            if let Some(arr) = v.get("damage").and_then(|d| d.as_array()) {
+                                for d in arr {
+                                    if let Some(id) = d.get("id").and_then(|x| x.as_i64()) {
+                                        last_dmg_id = last_dmg_id.max(id);
+                                    }
+                                    if let Some(msg) = d.get("msg").and_then(|x| x.as_str()) {
+                                        if is_player_death_msg(msg, &nick_lower) {
+                                            println!("[HUD] Death: {} -> STOP 15:00", msg);
+                                            let mut st = state.lock().unwrap();
+                                            st.log_current_if_meaningful("death");
+                                            st.timer_running = false;
+                                            st.cycle_start = None;
+                                            st.baseline_score = st.total_score;
+                                            st.reset_alert_flags();
+                                            in_menu = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !is_wt_foreground() {
+                    if debug {
+                        println!("[DBG] WT not focused");
+                    }
+                    thread::sleep(Duration::from_millis(50));
+                    continue;
+                }
+
+                if let Some(img) = capture_screen() {
+                    let (top_vis, br_vis) = ocr.check_do_boju_buttons(&img);
+                    let menu_now = top_vis || br_vis;
+                    if debug {
+                        let running = state.lock().unwrap().timer_running;
+                        println!(
+                            "[DBG] {}x{} conn={} valid={} top={} br={} in_menu={} running={}",
+                            img.width, img.height, connected, valid, top_vis, br_vis, in_menu, running
+                        );
+                    }
+                    if menu_now {
+                        if !in_menu || !initialized {
+                            println!(
+                                "[MENU] 'Do boju!' visible (top={}, br={}) -> STOP 15:00",
+                                top_vis, br_vis
+                            );
+                        }
+                        let mut st = state.lock().unwrap();
+                        if st.timer_running {
+                            st.log_current_if_meaningful("menu");
+                        }
+                        st.timer_running = false;
+                        st.cycle_start = None;
+                        st.baseline_score = st.total_score;
+                        st.reset_alert_flags();
+                        in_menu = true;
+                    } else if in_menu {
+                        println!("[SPAWN] 'Do boju!' gone -> START 15:00");
+                        state.lock().unwrap().reset_cycle(true, "RESPAWN");
+                        in_menu = false;
+                    } else if !initialized && connected && valid {
+                        println!("[SPAWN] Already in flight -> START 15:00");
+                        state.lock().unwrap().reset_cycle(true, "START");
+                    }
+                    initialized = true;
+                }
+            }
+
+            thread::sleep(Duration::from_millis(50));
+        }
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Global UI Handles
+// ---------------------------------------------------------------------------
+
+static mut GLOBAL_STATE: Option<Arc<Mutex<TrackerState>>> = None;
+static mut MAIN_HWND: HWND = HWND(std::ptr::null_mut());
+static mut MINIMAP_HWND: HWND = HWND(std::ptr::null_mut());
+static mut SETTINGS_HWND: HWND = HWND(std::ptr::null_mut());
+static mut LAST_MINIMAP_VER: u64 = 0;
+static mut LAST_MINIMAP_SIZE: i32 = 0;
+static mut LAST_MINIMAP_OPACITY: u8 = 0;
+static mut MINIMAP_CACHE: Option<BgraImage> = None;
+
+// ---------------------------------------------------------------------------
+// System Tray Icon
+// ---------------------------------------------------------------------------
+
+unsafe fn add_tray_icon(hwnd: HWND) {
+    let mut nid = NOTIFYICONDATAW {
+        cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32,
+        hWnd: hwnd,
+        uID: 1,
+        uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP,
+        uCallbackMessage: WM_TRAYICON,
+        hIcon: LoadIconW(None, IDI_APPLICATION).unwrap_or_default(),
+        ..Default::default()
+    };
+    let tip = format!("WT Sim Tracker RS v{}", VERSION);
+    let tip_u16: Vec<u16> = tip.encode_utf16().collect();
+    let len = tip_u16.len().min(nid.szTip.len() - 1);
+    nid.szTip[..len].copy_from_slice(&tip_u16[..len]);
+    let _ = Shell_NotifyIconW(NIM_ADD, &nid);
+}
+
+unsafe fn remove_tray_icon(hwnd: HWND) {
+    let nid = NOTIFYICONDATAW {
+        cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32,
+        hWnd: hwnd,
+        uID: 1,
+        ..Default::default()
+    };
+    let _ = Shell_NotifyIconW(NIM_DELETE, &nid);
+}
+
+unsafe fn show_tray_menu(hwnd: HWND) {
+    let Ok(menu) = CreatePopupMenu() else {
+        return;
+    };
+    let (map_on, snd_on) = if let Some(ref s) = GLOBAL_STATE {
+        let st = s.lock().unwrap();
+        (st.cfg.minimap_enabled, st.cfg.sound_enabled)
+    } else {
+        (true, true)
+    };
+
+    let _ = AppendMenuW(menu, MF_STRING, IDM_SETTINGS, &HSTRING::from("Ustawienia..."));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_CAPTURE_MAP, &HSTRING::from("Zapisz mini-mapę (M)"));
+    let _ = AppendMenuW(
+        menu,
+        MF_STRING,
+        IDM_TOGGLE_MAP,
+        &HSTRING::from(if map_on {
+            "Ukryj mini-mapę (Insert)"
+        } else {
+            "Pokaż mini-mapę (Insert)"
+        }),
+    );
+    let _ = AppendMenuW(menu, MF_STRING, IDM_RESET_TIMER, &HSTRING::from("Reset 15:00 (Delete)"));
+    let _ = AppendMenuW(
+        menu,
+        MF_STRING,
+        IDM_TOGGLE_SOUND,
+        &HSTRING::from(if snd_on {
+            "Wycisz dźwięk"
+        } else {
+            "Włącz dźwięk"
+        }),
+    );
+    let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_CSV, &HSTRING::from("Otwórz log CSV"));
+    let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
+    let _ = AppendMenuW(menu, MF_STRING, IDM_EXIT, &HSTRING::from("Zamknij (Alt+Delete)"));
+
+    let mut pt = POINT::default();
+    let _ = GetCursorPos(&mut pt);
+    let _ = SetForegroundWindow(hwnd);
+    let _ = TrackPopupMenu(menu, TPM_LEFTALIGN | TPM_BOTTOMALIGN, pt.x, pt.y, 0, hwnd, None);
+    let _ = DestroyMenu(menu);
+}
+
+// ---------------------------------------------------------------------------
+// Native Win32 Settings Window (F8)
+// ---------------------------------------------------------------------------
+
+unsafe fn read_ctrl_text(parent: HWND, id: i32) -> String {
+    let Ok(ctrl) = GetDlgItem(parent, id) else {
+        return String::new();
+    };
+    let mut buf = [0u16; 256];
+    let len = GetWindowTextW(ctrl, &mut buf);
+    if len <= 0 {
+        return String::new();
+    }
+    String::from_utf16_lossy(&buf[..len as usize]).trim().to_string()
+}
+
+unsafe fn set_ctrl_font(ctrl: HWND, hfont: HGDIOBJ) {
+    let _ = SendMessageW(ctrl, WM_SETFONT, WPARAM(hfont.0 as usize), LPARAM(1));
+}
+
+unsafe fn open_settings_window() {
+    if !SETTINGS_HWND.0.is_null() {
+        let _ = ShowWindow(SETTINGS_HWND, SW_SHOW);
+        let _ = SetForegroundWindow(SETTINGS_HWND);
+        return;
+    }
+    let Some(ref st_arc) = GLOBAL_STATE else {
+        return;
+    };
+    let cfg = st_arc.lock().unwrap().cfg.clone();
+
+    let hinst = GetModuleHandleW(None).unwrap();
+    let class_name = HSTRING::from("WTSimTrackerRsSettings");
+    let wc = WNDCLASSW {
+        lpfnWndProc: Some(settings_wnd_proc),
+        hInstance: hinst.into(),
+        hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
+        hbrBackground: CreateSolidBrush(COLORREF(0x00F0F0F0)),
+        lpszClassName: PCWSTR(class_name.as_ptr()),
+        ..Default::default()
+    };
+    RegisterClassW(&wc);
+
+    let hdc_scr = GetDC(HWND::default());
+    let dpi = GetDeviceCaps(hdc_scr, LOGPIXELSX).max(96);
+    ReleaseDC(HWND::default(), hdc_scr);
+    let scale = dpi as f32 / 96.0;
+    let sc = |v: i32| -> i32 { (v as f32 * scale).round() as i32 };
+
+    let sw = GetSystemMetrics(SM_CXSCREEN);
+    let sh = GetSystemMetrics(SM_CYSCREEN);
+    // Compute layout in logical 96-DPI units, then scale
+    let btn_y_log = 396;
+    let ww = sc(740);
+    let wh = sc(btn_y_log + 84);
+    let hwnd = CreateWindowExW(
+        WS_EX_TOPMOST,
+        &class_name,
+        &HSTRING::from(format!("WT Sim Tracker RS v{} — Ustawienia", VERSION)),
+        WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
+        (sw - ww) / 2,
+        (sh - wh) / 2,
+        ww,
+        wh,
+        None,
+        None,
+        hinst,
+        None,
+    )
+    .unwrap();
+    SETTINGS_HWND = hwnd;
+
+    let font_name = HSTRING::from("Segoe UI");
+    let hfont = HGDIOBJ(
+        CreateFontW(-sc(13), 0, 0, 0, FW_NORMAL.0 as i32, 0, 0, 0, 0, 0, 0, 0, 0, &font_name).0,
+    );
+
+    let add_label = |text: &str, x: i32, y: i32, w: i32| {
+        if let Ok(c) = CreateWindowExW(
+            Default::default(),
+            &HSTRING::from("STATIC"),
+            &HSTRING::from(text),
+            WS_CHILD | WS_VISIBLE,
+            sc(x),
+            sc(y + 3),
+            sc(w),
+            sc(22),
+            hwnd,
+            None,
+            hinst,
+            None,
+        ) {
+            set_ctrl_font(c, hfont);
+        }
+    };
+
+    let add_edit = |val: &str, x: i32, y: i32, w: i32, id: i32| {
+        if let Ok(c) = CreateWindowExW(
+            Default::default(),
+            &HSTRING::from("EDIT"),
+            &HSTRING::from(val),
+            WS_CHILD | WS_VISIBLE | WS_BORDER | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(ES_AUTOHSCROLL as u32),
+            sc(x),
+            sc(y),
+            sc(w),
+            sc(25),
+            hwnd,
+            windows::Win32::UI::WindowsAndMessaging::HMENU(id as isize as *mut _),
+            hinst,
+            None,
+        ) {
+            set_ctrl_font(c, hfont);
+        }
+    };
+
+    let add_chk = |text: &str, checked: bool, x: i32, y: i32, w: i32, id: i32| {
+        if let Ok(c) = CreateWindowExW(
+            Default::default(),
+            &HSTRING::from("BUTTON"),
+            &HSTRING::from(text),
+            WS_CHILD | WS_VISIBLE | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(BS_AUTOCHECKBOX as u32),
+            sc(x),
+            sc(y),
+            sc(w),
+            sc(24),
+            hwnd,
+            windows::Win32::UI::WindowsAndMessaging::HMENU(id as isize as *mut _),
+            hinst,
+            None,
+        ) {
+            set_ctrl_font(c, hfont);
+            let _ = SendMessageW(c, BM_SETCHECK, WPARAM(if checked { 1 } else { 0 }), LPARAM(0));
+        }
+    };
+
+    let mut y = 18;
+    add_label("Nick w grze:", 20, y, 165);
+    add_edit(&cfg.nick, 195, y, 175, IDC_NICK);
+
+    y += 34;
+    add_label("Próg punktów cyklu:", 20, y, 165);
+    add_edit(&cfg.target_points.to_string(), 195, y, 175, IDC_TARGET);
+
+    y += 34;
+    add_label("Era samolotu:", 20, y, 165);
+    if let Ok(cb) = CreateWindowExW(
+        Default::default(),
+        &HSTRING::from("COMBOBOX"),
+        PCWSTR::null(),
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(CBS_DROPDOWNLIST as u32),
+        sc(195),
+        sc(y),
+        sc(175),
+        sc(140),
+        hwnd,
+        windows::Win32::UI::WindowsAndMessaging::HMENU(IDC_ERA as isize as *mut _),
+        hinst,
+        None,
+    ) {
+        set_ctrl_font(cb, hfont);
+        for (name, mult) in ERAS {
+            let item = HSTRING::from(format!("{} (x{:.1})", name, mult));
+            let _ = SendMessageW(cb, CB_ADDSTRING, WPARAM(0), LPARAM(item.as_ptr() as isize));
+        }
+        let _ = SendMessageW(cb, CB_SETCURSEL, WPARAM(era_index(&cfg.event_rank)), LPARAM(0));
+    }
+
+    y += 34;
+    add_label("Mnożnik trybu (BS=2.3):", 20, y, 165);
+    add_edit(&format!("{:.1}", cfg.event_mode_mult), 195, y, 175, IDC_MODE_MULT);
+
+    y += 34;
+    add_label("Rozmiar mini-mapy (px):", 20, y, 165);
+    add_edit(&cfg.minimap_size.to_string(), 195, y, 175, IDC_MAP_SIZE);
+
+    y += 34;
+    add_label("Opacity mini-mapy (%):", 20, y, 165);
+    let pct = (cfg.minimap_opacity as f32 / 255.0 * 100.0).round() as u32;
+    add_edit(&pct.to_string(), 195, y, 175, IDC_MAP_OPACITY);
+
+    y += 38;
+    add_chk("Pokaż pkt eventowe", cfg.show_event_points, 20, y, 170, IDC_CHK_EVENT);
+    add_chk("Alerty dźwiękowe", cfg.sound_enabled, 200, y, 170, IDC_CHK_SOUND);
+
+    y += 28;
+    add_chk("Mini-mapa aktywna", cfg.minimap_enabled, 20, y, 170, IDC_CHK_MINIMAP);
+    add_chk("Zapisuj cykle CSV", cfg.log_cycles, 200, y, 170, IDC_CHK_CSV);
+
+    // Right column: configurable hotkeys
+    add_label("Skróty klawiszowe (np. M, F9, Ctrl+PgUp):", 405, 18, 300);
+    let hk_rows: [(&str, &str, i32); 11] = [
+        ("Odczyt wyniku:", &cfg.hotkeys.score, IDC_HK_SCORE),
+        ("Reset 15:00:", &cfg.hotkeys.reset, IDC_HK_RESET),
+        ("Baza = 0:", &cfg.hotkeys.base_zero, IDC_HK_BASE0),
+        ("Zamknij:", &cfg.hotkeys.exit, IDC_HK_EXIT),
+        ("Zapisz mini-mapę:", &cfg.hotkeys.capture_map, IDC_HK_MAP),
+        ("Pokaż/ukryj mapę:", &cfg.hotkeys.toggle_map, IDC_HK_MAP_TOG),
+        ("Zmień erę:", &cfg.hotkeys.cycle_era, IDC_HK_ERA),
+        ("Mapa większa:", &cfg.hotkeys.map_bigger, IDC_HK_SZ_UP),
+        ("Mapa mniejsza:", &cfg.hotkeys.map_smaller, IDC_HK_SZ_DN),
+        ("Opacity +:", &cfg.hotkeys.map_opacity_up, IDC_HK_OP_UP),
+        ("Opacity -:", &cfg.hotkeys.map_opacity_down, IDC_HK_OP_DN),
+    ];
+    let mut hy = 46;
+    for (lbl, val, id) in hk_rows {
+        add_label(lbl, 405, hy, 140);
+        add_edit(val, 550, hy, 145, id);
+        hy += 30;
+    }
+
+    let by = btn_y_log.max(hy + 14);
+    for (label, x, w, id) in [
+        ("Test dźwięku", 20, 120, IDC_BTN_TEST_SND),
+        ("Zapisz", 485, 100, IDC_BTN_SAVE),
+        ("Anuluj", 595, 100, IDC_BTN_CANCEL),
+    ] {
+        if let Ok(b) = CreateWindowExW(
+            Default::default(),
+            &HSTRING::from("BUTTON"),
+            &HSTRING::from(label),
+            WS_CHILD | WS_VISIBLE | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(BS_PUSHBUTTON as u32),
+            sc(x),
+            sc(by),
+            sc(w),
+            sc(32),
+            hwnd,
+            windows::Win32::UI::WindowsAndMessaging::HMENU(id as isize as *mut _),
+            hinst,
+            None,
+        ) {
+            set_ctrl_font(b, hfont);
+        }
+    }
+
+    let _ = ShowWindow(hwnd, SW_SHOW);
+    let _ = SetForegroundWindow(hwnd);
+}
+
+unsafe extern "system" fn settings_wnd_proc(
+    hwnd: HWND,
+    msg: u32,
+    wp: WPARAM,
+    lp: LPARAM,
+) -> LRESULT {
+    match msg {
+        WM_COMMAND => {
+            let id = (wp.0 & 0xFFFF) as i32;
+            match id {
+                IDC_BTN_TEST_SND => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        let cfg = s.lock().unwrap().cfg.clone();
+                        play_alert_sound(&cfg, 1000, true);
+                    }
+                }
+                IDC_BTN_SAVE => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        let mut st = s.lock().unwrap();
+                        let nick = read_ctrl_text(hwnd, IDC_NICK);
+                        if !nick.is_empty() {
+                            st.cfg.nick = nick;
+                        }
+                        if let Ok(t) = read_ctrl_text(hwnd, IDC_TARGET).parse::<i32>() {
+                            st.cfg.target_points = t.max(1);
+                        }
+                        if let Ok(cb) = GetDlgItem(hwnd, IDC_ERA) {
+                            let idx = SendMessageW(cb, CB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
+                            if idx >= 0 && (idx as usize) < ERAS.len() {
+                                st.cfg.event_rank = ERAS[idx as usize].0.to_string();
+                            }
+                        }
+                        if let Ok(m) = read_ctrl_text(hwnd, IDC_MODE_MULT).replace(',', ".").parse::<f64>() {
+                            st.cfg.event_mode_mult = m.clamp(0.1, 10.0);
+                        }
+                        if let Ok(sz) = read_ctrl_text(hwnd, IDC_MAP_SIZE).parse::<i32>() {
+                            st.cfg.minimap_size = sz.clamp(140, 720);
+                        }
+                        if let Ok(pct) = read_ctrl_text(hwnd, IDC_MAP_OPACITY).parse::<f32>() {
+                            let alpha = ((pct.clamp(15.0, 100.0) / 100.0) * 255.0).round() as u8;
+                            st.cfg.minimap_opacity = alpha.clamp(40, 255);
+                        }
+                        let is_chk = |cid: i32| -> bool {
+                            GetDlgItem(hwnd, cid)
+                                .map(|c| SendMessageW(c, BM_GETCHECK, WPARAM(0), LPARAM(0)).0 == 1)
+                                .unwrap_or(false)
+                        };
+                        st.cfg.show_event_points = is_chk(IDC_CHK_EVENT);
+                        st.cfg.sound_enabled = is_chk(IDC_CHK_SOUND);
+                        st.cfg.minimap_enabled = is_chk(IDC_CHK_MINIMAP);
+                        st.cfg.log_cycles = is_chk(IDC_CHK_CSV);
+
+                        let read_hk = |cid: i32, current: &mut String| {
+                            let s = read_ctrl_text(hwnd, cid);
+                            if !s.is_empty() && parse_hotkey(&s).is_some() {
+                                *current = s;
+                            } else if !s.is_empty() {
+                                println!("[CFG] Ignored invalid hotkey: {:?}", s);
+                            }
+                        };
+                        read_hk(IDC_HK_SCORE, &mut st.cfg.hotkeys.score);
+                        read_hk(IDC_HK_RESET, &mut st.cfg.hotkeys.reset);
+                        read_hk(IDC_HK_BASE0, &mut st.cfg.hotkeys.base_zero);
+                        read_hk(IDC_HK_EXIT, &mut st.cfg.hotkeys.exit);
+                        read_hk(IDC_HK_MAP, &mut st.cfg.hotkeys.capture_map);
+                        read_hk(IDC_HK_MAP_TOG, &mut st.cfg.hotkeys.toggle_map);
+                        read_hk(IDC_HK_ERA, &mut st.cfg.hotkeys.cycle_era);
+                        read_hk(IDC_HK_SZ_UP, &mut st.cfg.hotkeys.map_bigger);
+                        read_hk(IDC_HK_SZ_DN, &mut st.cfg.hotkeys.map_smaller);
+                        read_hk(IDC_HK_OP_UP, &mut st.cfg.hotkeys.map_opacity_up);
+                        read_hk(IDC_HK_OP_DN, &mut st.cfg.hotkeys.map_opacity_down);
+
+                        st.minimap_version = st.minimap_version.wrapping_add(1);
+                        st.flash("ZAPISANO", 1.8);
+                        save_config(&st.cfg);
+                        println!("[CFG] Saved settings & hotkeys from UI");
+                    }
+                    let _ = DestroyWindow(hwnd);
+                }
+                IDC_BTN_CANCEL => {
+                    let _ = DestroyWindow(hwnd);
+                }
+                _ => {}
+            }
+            LRESULT(0)
+        }
+        WM_CLOSE => {
+            let _ = DestroyWindow(hwnd);
+            LRESULT(0)
+        }
+        WM_DESTROY => {
+            SETTINGS_HWND = HWND(std::ptr::null_mut());
+            LRESULT(0)
+        }
+        _ => DefWindowProcW(hwnd, msg, wp, lp),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Native Win32 Overlays (Timer/Event + Mini-map Snapshot)
+// ---------------------------------------------------------------------------
+
+unsafe fn update_minimap_window(wt_focused: bool) {
+    if MINIMAP_HWND.0.is_null() {
+        return;
+    }
+    let Some(ref st_arc) = GLOBAL_STATE else {
+        return;
+    };
+    let (enabled, size, opacity, version, has_src) = {
+        let st = st_arc.lock().unwrap();
+        (
+            st.cfg.minimap_enabled,
+            st.cfg.minimap_size,
+            st.cfg.minimap_opacity,
+            st.minimap_version,
+            st.minimap_src.is_some(),
+        )
+    };
+
+    if !wt_focused || !enabled || !has_src {
+        let _ = ShowWindow(MINIMAP_HWND, SW_HIDE);
+        return;
+    }
+
+    let need_rebuild = version != LAST_MINIMAP_VER || size != LAST_MINIMAP_SIZE;
+    if need_rebuild {
+        let resized = {
+            let st = st_arc.lock().unwrap();
+            st.minimap_src
+                .as_ref()
+                .map(|img| img.resize_bilinear(size as usize, size as usize))
+        };
+        if let Some(r) = resized {
+            MINIMAP_CACHE = Some(r);
+        }
+        LAST_MINIMAP_VER = version;
+    }
+
+    let sw = GetSystemMetrics(SM_CXSCREEN);
+    let sh = GetSystemMetrics(SM_CYSCREEN);
+    if size != LAST_MINIMAP_SIZE || need_rebuild {
+        let _ = SetWindowPos(
+            MINIMAP_HWND,
+            HWND_TOPMOST,
+            sw - size,
+            sh - OVERLAY_H - size - 2,
+            size,
+            size,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        );
+        LAST_MINIMAP_SIZE = size;
+    }
+
+    if opacity != LAST_MINIMAP_OPACITY || need_rebuild {
+        let _ = SetLayeredWindowAttributes(MINIMAP_HWND, COLORREF(0), opacity, LWA_ALPHA);
+        LAST_MINIMAP_OPACITY = opacity;
+    }
+
+    let _ = ShowWindow(MINIMAP_HWND, SW_SHOWNOACTIVATE);
+    if need_rebuild {
+        let _ = InvalidateRect(MINIMAP_HWND, None, false);
+    }
+}
+
+unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    match msg {
+        WM_OPEN_SETTINGS => {
+            open_settings_window();
+            LRESULT(0)
+        }
+        WM_TRAYICON => {
+            let ev = lp.0 as u32;
+            if ev == WM_RBUTTONUP {
+                show_tray_menu(hwnd);
+            } else if ev == WM_LBUTTONDBLCLK {
+                open_settings_window();
+            }
+            LRESULT(0)
+        }
+        WM_COMMAND => {
+            match wp.0 & 0xFFFF {
+                x if x == IDM_SETTINGS => open_settings_window(),
+                x if x == IDM_CAPTURE_MAP => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        let st_clone = Arc::clone(s);
+                        thread::spawn(move || capture_minimap_snapshot(&st_clone, true, false));
+                    }
+                }
+                x if x == IDM_TOGGLE_MAP => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        let mut st = s.lock().unwrap();
+                        st.cfg.minimap_enabled = !st.cfg.minimap_enabled;
+                        save_config(&st.cfg);
+                    }
+                }
+                x if x == IDM_RESET_TIMER => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        let mut st = s.lock().unwrap();
+                        st.log_current_if_meaningful("manual_reset");
+                        st.reset_cycle(true, "RESET 15:00");
+                    }
+                }
+                x if x == IDM_TOGGLE_SOUND => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        let mut st = s.lock().unwrap();
+                        st.cfg.sound_enabled = !st.cfg.sound_enabled;
+                        save_config(&st.cfg);
+                    }
+                }
+                x if x == IDM_OPEN_CSV => {
+                    let p = csv_path();
+                    if p.exists() {
+                        let _ = ShellExecuteW(
+                            hwnd,
+                            &HSTRING::from("open"),
+                            &HSTRING::from(p.to_string_lossy().to_string()),
+                            PCWSTR::null(),
+                            PCWSTR::null(),
+                            SW_SHOW,
+                        );
+                    }
+                }
+                x if x == IDM_EXIT => {
+                    if let Some(ref s) = GLOBAL_STATE {
+                        s.lock().unwrap().running = false;
+                    }
+                    PostQuitMessage(0);
+                }
+                _ => {}
+            }
+            LRESULT(0)
+        }
+        WM_TIMER => {
+            if let Some(ref st) = GLOBAL_STATE {
+                if !st.lock().unwrap().running {
+                    PostQuitMessage(0);
+                    return LRESULT(0);
+                }
+            }
+            let wt_fg = is_wt_foreground();
+            if wt_fg {
+                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                let _ = InvalidateRect(hwnd, None, true);
+            } else {
+                let _ = ShowWindow(hwnd, SW_HIDE);
+            }
+            update_minimap_window(wt_fg);
+            LRESULT(0)
+        }
+        WM_PAINT => {
+            let mut ps = windows::Win32::Graphics::Gdi::PAINTSTRUCT::default();
+            let hdc = windows::Win32::Graphics::Gdi::BeginPaint(hwnd, &mut ps);
+            let bg_brush: HBRUSH = CreateSolidBrush(TRANS_COLORREF);
+            let full_rc = RECT {
+                left: 0,
+                top: 0,
+                right: OVERLAY_W,
+                bottom: OVERLAY_H,
+            };
+            FillRect(hdc, &full_rc, bg_brush);
+            let _ = DeleteObject(HGDIOBJ(bg_brush.0));
+
+            let (top_line, top_color, main_line, main_color) = if let Some(ref st) = GLOBAL_STATE {
+                st.lock().unwrap().display_lines()
+            } else {
+                (None, COLORREF(0x00FFCC66), "15:00".to_string(), COLORREF(0x0000FF00))
+            };
+
+            let font_name = HSTRING::from("Arial");
+            SetBkMode(hdc, TRANSPARENT);
+            let flags = DT_RIGHT | DT_BOTTOM | DT_SINGLELINE | DT_NOCLIP;
+
+            if let Some(tl) = top_line {
+                let hfont_sm = CreateFontW(
+                    -14,
+                    0,
+                    0,
+                    0,
+                    FW_BOLD.0 as i32,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    &font_name,
+                );
+                let old_f = SelectObject(hdc, HGDIOBJ(hfont_sm.0));
+                let mut wide: Vec<u16> = tl.encode_utf16().collect();
+                SetTextColor(hdc, COLORREF(0x00000000));
+                for (dx, dy) in [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)] {
+                    let mut orc = RECT {
+                        left: dx,
+                        top: dy,
+                        right: OVERLAY_W - 1 + dx,
+                        bottom: 22 + dy,
+                    };
+                    DrawTextW(hdc, &mut wide, &mut orc, flags);
+                }
+                SetTextColor(hdc, top_color);
+                let mut trc = RECT {
+                    left: 0,
+                    top: 0,
+                    right: OVERLAY_W - 1,
+                    bottom: 22,
+                };
+                DrawTextW(hdc, &mut wide, &mut trc, flags);
+                SelectObject(hdc, old_f);
+                let _ = DeleteObject(HGDIOBJ(hfont_sm.0));
+            }
+
+            let hfont = CreateFontW(
+                -19,
+                0,
+                0,
+                0,
+                FW_BOLD.0 as i32,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                &font_name,
+            );
+            let old_font = SelectObject(hdc, HGDIOBJ(hfont.0));
+            let mut wide: Vec<u16> = main_line.encode_utf16().collect();
+
+            SetTextColor(hdc, COLORREF(0x00000000));
+            for (dx, dy) in [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)] {
+                let mut orc = RECT {
+                    left: dx,
+                    top: 22 + dy,
+                    right: OVERLAY_W - 1 + dx,
+                    bottom: OVERLAY_H - 1 + dy,
+                };
+                DrawTextW(hdc, &mut wide, &mut orc, flags);
+            }
+            SetTextColor(hdc, main_color);
+            let mut mrc = RECT {
+                left: 0,
+                top: 22,
+                right: OVERLAY_W - 1,
+                bottom: OVERLAY_H - 1,
+            };
+            DrawTextW(hdc, &mut wide, &mut mrc, flags);
+
+            SelectObject(hdc, old_font);
+            let _ = DeleteObject(HGDIOBJ(hfont.0));
+            let _ = windows::Win32::Graphics::Gdi::EndPaint(hwnd, &ps);
+            LRESULT(0)
+        }
+        WM_DESTROY => {
+            remove_tray_icon(hwnd);
+            PostQuitMessage(0);
+            LRESULT(0)
+        }
+        _ => DefWindowProcW(hwnd, msg, wp, lp),
+    }
+}
+
+unsafe extern "system" fn minimap_wnd_proc(
+    hwnd: HWND,
+    msg: u32,
+    wp: WPARAM,
+    lp: LPARAM,
+) -> LRESULT {
+    match msg {
+        WM_PAINT => {
+            let mut ps = windows::Win32::Graphics::Gdi::PAINTSTRUCT::default();
+            let hdc = windows::Win32::Graphics::Gdi::BeginPaint(hwnd, &mut ps);
+            if let Some(ref img) = MINIMAP_CACHE {
+                let bi = BITMAPINFO {
+                    bmiHeader: BITMAPINFOHEADER {
+                        biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                        biWidth: img.width as i32,
+                        biHeight: -(img.height as i32),
+                        biPlanes: 1,
+                        biBitCount: 32,
+                        biCompression: BI_RGB.0,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                StretchDIBits(
+                    hdc,
+                    0,
+                    0,
+                    img.width as i32,
+                    img.height as i32,
+                    0,
+                    0,
+                    img.width as i32,
+                    img.height as i32,
+                    Some(img.data.as_ptr() as *const _),
+                    &bi,
+                    DIB_RGB_COLORS,
+                    SRCCOPY,
+                );
+            }
+            let _ = windows::Win32::Graphics::Gdi::EndPaint(hwnd, &ps);
+            LRESULT(0)
+        }
+        _ => DefWindowProcW(hwnd, msg, wp, lp),
+    }
+}
+
+fn main() {
+    unsafe {
+        let _ = SetProcessDPIAware();
+    }
+
+    let args: Vec<String> = std::env::args().collect();
+    let mut debug = false;
+    let mut cli_nick: Option<String> = None;
+    let mut i = 1;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--debug" => debug = true,
+            "--nick" if i + 1 < args.len() => {
+                cli_nick = Some(args[i + 1].clone());
+                i += 1;
+            }
+            "--help" | "-h" => {
+                println!(
+                    "wt_sim_tracker_rs v{}\n  --debug        verbose OCR logs\n  --nick <NICK>  save/override WT nickname\n\nHotkeys:\n  Tab            read scoreboard score\n  Delete         reset 15:00 & baseline\n  Shift+Delete   baseline = 0\n  Alt+Delete     exit\n  M              capture mini-map snapshot\n  Insert         toggle mini-map visibility\n  End            cycle plane era (I-IV/V/VI/VII-IX)\n  PgUp/PgDn      mini-map size +/-40px\n  Ctrl+PgUp/PgDn mini-map opacity +/-25\n  Tray icon      settings / menu (double-click or right-click)",
+                    VERSION
+                );
+                return;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+
+    println!("=== WT Sim Tracker RS v{} (Native Win32 + Windows.Media.Ocr) ===", VERSION);
+    let cfg = load_or_prompt_config(cli_nick);
+    let nick = cfg.nick.clone();
+    let state = Arc::new(Mutex::new(TrackerState::new(cfg)));
+    unsafe {
+        GLOBAL_STATE = Some(Arc::clone(&state));
+    }
+
+    start_worker(Arc::clone(&state), nick, debug);
+
+    unsafe {
+        let hinst = GetModuleHandleW(None).unwrap();
+        let ex_style =
+            WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
+
+        let map_class = HSTRING::from("WTSimTrackerRsMinimap");
+        let mwc = WNDCLASSW {
+            lpfnWndProc: Some(minimap_wnd_proc),
+            hInstance: hinst.into(),
+            hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
+            lpszClassName: PCWSTR(map_class.as_ptr()),
+            ..Default::default()
+        };
+        RegisterClassW(&mwc);
+
+        let sw = GetSystemMetrics(SM_CXSCREEN);
+        let sh = GetSystemMetrics(SM_CYSCREEN);
+        let init_sz = state.lock().unwrap().cfg.minimap_size;
+        MINIMAP_HWND = CreateWindowExW(
+            ex_style,
+            &map_class,
+            &HSTRING::from("WT Sim Minimap"),
+            WS_POPUP,
+            sw - init_sz,
+            sh - OVERLAY_H - init_sz - 2,
+            init_sz,
+            init_sz,
+            None,
+            None,
+            hinst,
+            None,
+        )
+        .unwrap();
+        let _ = ShowWindow(MINIMAP_HWND, SW_HIDE);
+
+        let class_name = HSTRING::from("WTSimTrackerRsOverlay");
+        let wc = WNDCLASSW {
+            lpfnWndProc: Some(wnd_proc),
+            hInstance: hinst.into(),
+            hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
+            lpszClassName: PCWSTR(class_name.as_ptr()),
+            ..Default::default()
+        };
+        RegisterClassW(&wc);
+
+        let hwnd = CreateWindowExW(
+            ex_style,
+            &class_name,
+            &HSTRING::from("WT Sim Tracker RS"),
+            WS_POPUP,
+            sw - OVERLAY_W,
+            sh - OVERLAY_H,
+            OVERLAY_W,
+            OVERLAY_H,
+            None,
+            None,
+            hinst,
+            None,
+        )
+        .unwrap();
+        MAIN_HWND = hwnd;
+
+        let _ = SetLayeredWindowAttributes(hwnd, TRANS_COLORREF, 0, LWA_COLORKEY);
+        let _ = ShowWindow(hwnd, SW_HIDE);
+        add_tray_icon(hwnd);
+        SetTimer(hwnd, 1, 200, None);
+
+        let mut msg = MSG::default();
+        loop {
+            while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                if msg.message == WM_QUIT {
+                    remove_tray_icon(hwnd);
+                    return;
+                }
+                let _ = TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+            if !state.lock().unwrap().running {
+                remove_tray_icon(hwnd);
+                break;
+            }
+            thread::sleep(Duration::from_millis(30));
+        }
+    }
+}
