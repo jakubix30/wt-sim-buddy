@@ -93,7 +93,7 @@ fn local_timestamp() -> String {
     )
 }
 
-const VERSION: &str = "0.3.0";
+const VERSION: &str = "0.3.1";
 const CYCLE_SECONDS: f64 = 15.0 * 60.0;
 const DEFAULT_NICK: &str = "jakubix30";
 const DEFAULT_TARGET_POINTS: i32 = 600;
@@ -131,6 +131,8 @@ const IDC_CHK_CSV: i32 = 2010;
 const IDC_BTN_TEST_SND: i32 = 2011;
 const IDC_BTN_SAVE: i32 = 2012;
 const IDC_BTN_CANCEL: i32 = 2013;
+const IDC_SL_PER_MIN: i32 = 2014;
+const IDC_RP_PER_MIN: i32 = 2015;
 
 // Hotkey edit box IDs
 const IDC_HK_SCORE: i32 = 2101;
@@ -165,8 +167,8 @@ const SCORE_COL_LEFT_X1: f32 = 0.175;
 const SCORE_COL_LEFT_X2: f32 = 0.228;
 const SCORE_COL_HALF_H: f32 = 0.0135;
 
-// Overlay (flush bottom-right, Arial 14 Bold matching timer.ahk + compact Event line above)
-const OVERLAY_W: i32 = 340;
+// Overlay (flush bottom-right, Arial 14 Bold matching timer.ahk + compact Event/SL line above)
+const OVERLAY_W: i32 = 420;
 const OVERLAY_H: i32 = 52;
 const TRANS_COLORREF: COLORREF = COLORREF(0x00010101); // BGR #010101
 
@@ -376,6 +378,10 @@ struct Config {
     #[serde(default = "default_true")]
     log_cycles: bool,
     #[serde(default)]
+    sl_per_min: i32,
+    #[serde(default)]
+    rp_per_min: i32,
+    #[serde(default)]
     hotkeys: Hotkeys,
 }
 
@@ -394,8 +400,64 @@ impl Default for Config {
             minimap_opacity: default_minimap_opacity(),
             map_crop: default_map_crop(),
             log_cycles: true,
+            sl_per_min: 0,
+            rp_per_min: 0,
             hotkeys: Hotkeys::default(),
         }
+    }
+}
+
+/// Empirical SB EC Useful Actions % reward curve for planes (capped at 92% at 1050+ pts).
+/// Derived from community dataset (126 measurements):
+/// 200=54%, 300=67%, 400=76%, 500=82%, 600=86%, 800=90%, 900=91%, 1050+=92%.
+fn reward_pct_planes(points: i32) -> i32 {
+    if points <= 0 {
+        return 0;
+    }
+    const TABLE: &[(f32, f32)] = &[
+        (0.0, 0.0),
+        (135.0, 41.0),
+        (200.0, 54.0),
+        (215.0, 56.0),
+        (274.0, 64.0),
+        (300.0, 67.0),
+        (313.0, 69.0),
+        (366.0, 74.0),
+        (394.0, 76.0),
+        (432.0, 78.0),
+        (447.0, 79.0),
+        (477.0, 81.0),
+        (500.0, 82.0),
+        (519.0, 83.0),
+        (567.0, 85.0),
+        (600.0, 86.0),
+        (647.0, 87.0),
+        (711.0, 88.0),
+        (750.0, 89.0),
+        (800.0, 90.0),
+        (900.0, 91.0),
+        (1050.0, 92.0),
+    ];
+    let p = points as f32;
+    if p >= 1050.0 {
+        return 92;
+    }
+    for win in TABLE.windows(2) {
+        let (x0, y0) = win[0];
+        let (x1, y1) = win[1];
+        if p >= x0 && p <= x1 {
+            let t = (p - x0) / (x1 - x0);
+            return (y0 + t * (y1 - y0)).round() as i32;
+        }
+    }
+    92
+}
+
+fn format_compact(val: i32) -> String {
+    if val >= 1000 {
+        format!("{:.1}k", val as f32 / 1000.0)
+    } else {
+        val.to_string()
     }
 }
 
@@ -576,17 +638,20 @@ fn log_cycle_csv(
     let mult = cfg.event_mode_mult * era_multiplier(&cfg.event_rank);
     let ev_cycle = (earned_pts as f64 * mult).round() as i32;
     let ev_total = (total_pts as f64 * mult).round() as i32;
+    let pct = reward_pct_planes(earned_pts);
+    let est_sl = ((cfg.sl_per_min as f64) * 15.0 * (pct as f64 / 100.0)).round() as i32;
+    let est_rp = ((cfg.rp_per_min as f64) * 15.0 * (pct as f64 / 100.0)).round() as i32;
 
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&path) {
         if write_header {
             let _ = writeln!(
                 file,
-                "timestamp,nick,era,earned_pts,target_pts,total_pts,event_pts_cycle,event_pts_total,duration_sec,reason"
+                "timestamp,nick,era,earned_pts,target_pts,total_pts,event_pts_cycle,event_pts_total,duration_sec,reason,reward_pct,est_sl_landing,est_rp_landing"
             );
         }
         let _ = writeln!(
             file,
-            "{},{},{},{},{},{},{},{},{:.0},{}",
+            "{},{},{},{},{},{},{},{},{:.0},{},{},{},{}",
             local_timestamp(),
             cfg.nick,
             cfg.event_rank,
@@ -596,7 +661,10 @@ fn log_cycle_csv(
             ev_cycle,
             ev_total,
             duration_sec.max(0.0),
-            reason
+            reason,
+            pct,
+            est_sl,
+            est_rp
         );
     }
 }
@@ -727,7 +795,8 @@ impl TrackerState {
         let main_line = if flash_active {
             format!("{} {}", self.status_flash, timer_str)
         } else if let Some(earned) = earned_opt {
-            format!("{}/{} {}", earned, target, timer_str)
+            let pct = reward_pct_planes(earned);
+            format!("{}/{} {}% {}", earned, target, pct, timer_str)
         } else {
             timer_str
         };
@@ -736,12 +805,22 @@ impl TrackerState {
             let mult = era_multiplier(&self.cfg.event_rank);
             if let Some(total) = self.total_score {
                 let earned = earned_opt.unwrap_or(0);
-                Some(format!(
+                let pct = reward_pct_planes(earned);
+                let mut parts = format!(
                     "EV +{} ({}) [{}]",
                     self.event_pts(earned),
                     self.event_pts(total),
                     self.cfg.event_rank
-                ))
+                );
+                if self.cfg.sl_per_min > 0 {
+                    let sl = ((self.cfg.sl_per_min as f64) * 15.0 * (pct as f64 / 100.0)).round() as i32;
+                    parts.push_str(&format!(" | ~{} SL", format_compact(sl)));
+                }
+                if self.cfg.rp_per_min > 0 {
+                    let rp = ((self.cfg.rp_per_min as f64) * 15.0 * (pct as f64 / 100.0)).round() as i32;
+                    parts.push_str(&format!(" | ~{} RP", format_compact(rp)));
+                }
+                Some(parts)
             } else {
                 Some(format!(
                     "EV [{} x{:.1}] BS x{:.1}",
@@ -1645,9 +1724,10 @@ fn start_worker(state: Arc<Mutex<TrackerState>>, nick: String, debug: bool) {
                                 let target = st.cfg.target_points;
                                 let ev_c = st.event_pts(earned);
                                 let ev_t = st.event_pts(sc);
+                                let pct = reward_pct_planes(earned);
                                 println!(
-                                    "[TAB] total={} | base={} | earned={}/{} | EV=+{} ({}) [{}] | {}ms",
-                                    sc, base, earned, target, ev_c, ev_t, st.cfg.event_rank, ms
+                                    "[TAB] total={} | base={} | earned={}/{} ({}%) | EV=+{} ({}) [{}] | {}ms",
+                                    sc, base, earned, target, pct, ev_c, ev_t, st.cfg.event_rank, ms
                                 );
                                 if earned >= target && !st.alert_600_sent {
                                     st.alert_600_sent = true;
@@ -1906,7 +1986,7 @@ unsafe fn open_settings_window() {
     let sw = GetSystemMetrics(SM_CXSCREEN);
     let sh = GetSystemMetrics(SM_CYSCREEN);
     // Compute layout in logical 96-DPI units, then scale
-    let btn_y_log = 396;
+    let btn_y_log = 414;
     let ww = sc(740);
     let wh = sc(btn_y_log + 84);
     let hwnd = CreateWindowExW(
@@ -2034,6 +2114,14 @@ unsafe fn open_settings_window() {
     let pct = (cfg.minimap_opacity as f32 / 255.0 * 100.0).round() as u32;
     add_edit(&pct.to_string(), 195, y, 175, IDC_MAP_OPACITY);
 
+    y += 34;
+    add_label("SL/min (z karty, 0=off):", 20, y, 165);
+    add_edit(&cfg.sl_per_min.to_string(), 195, y, 175, IDC_SL_PER_MIN);
+
+    y += 34;
+    add_label("RP/min (opcj., 0=off):", 20, y, 165);
+    add_edit(&cfg.rp_per_min.to_string(), 195, y, 175, IDC_RP_PER_MIN);
+
     y += 38;
     add_chk("Pokaż pkt eventowe", cfg.show_event_points, 20, y, 170, IDC_CHK_EVENT);
     add_chk("Alerty dźwiękowe", cfg.sound_enabled, 200, y, 170, IDC_CHK_SOUND);
@@ -2133,6 +2221,12 @@ unsafe extern "system" fn settings_wnd_proc(
                         if let Ok(pct) = read_ctrl_text(hwnd, IDC_MAP_OPACITY).parse::<f32>() {
                             let alpha = ((pct.clamp(15.0, 100.0) / 100.0) * 255.0).round() as u8;
                             st.cfg.minimap_opacity = alpha.clamp(40, 255);
+                        }
+                        if let Ok(sl) = read_ctrl_text(hwnd, IDC_SL_PER_MIN).parse::<i32>() {
+                            st.cfg.sl_per_min = sl.max(0);
+                        }
+                        if let Ok(rp) = read_ctrl_text(hwnd, IDC_RP_PER_MIN).parse::<i32>() {
+                            st.cfg.rp_per_min = rp.max(0);
                         }
                         let is_chk = |cid: i32| -> bool {
                             GetDlgItem(hwnd, cid)
