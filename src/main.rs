@@ -72,6 +72,37 @@ extern "system" {
 extern "system" {
     fn Beep(dw_freq: u32, dw_duration: u32) -> i32;
     fn GetLocalTime(lp_system_time: *mut SystemTimeWin);
+    fn GetUserDefaultUILanguage() -> u16;
+}
+
+static IS_PL: AtomicBool = AtomicBool::new(true);
+
+fn detect_system_is_pl() -> bool {
+    let lang_id = unsafe { GetUserDefaultUILanguage() };
+    (lang_id & 0x03FF) == 0x15 // LANG_POLISH
+}
+
+fn update_lang_flag(setting: &str) {
+    let pl = match setting.trim().to_ascii_lowercase().as_str() {
+        "pl" => true,
+        "en" => false,
+        _ => detect_system_is_pl(),
+    };
+    IS_PL.store(pl, Ordering::Relaxed);
+}
+
+#[inline]
+fn is_pl() -> bool {
+    IS_PL.load(Ordering::Relaxed)
+}
+
+#[inline]
+fn tr<'a>(pl: &'a str, en: &'a str) -> &'a str {
+    if is_pl() { pl } else { en }
+}
+
+fn default_language() -> String {
+    "auto".to_string()
 }
 
 #[repr(C)]
@@ -98,7 +129,7 @@ fn local_timestamp() -> String {
     )
 }
 
-const VERSION: &str = "0.5.9";
+const VERSION: &str = "0.6.0";
 const CYCLE_SECONDS: f64 = 15.0 * 60.0;
 const DEFAULT_NICK: &str = "jakubix30";
 const DEFAULT_TARGET_POINTS: i32 = 600;
@@ -151,6 +182,7 @@ const IDC_BTN_SET_TIMER: i32 = 2024;
 const IDC_MANUAL_BASE: i32 = 2025;
 const IDC_MANUAL_TOTAL: i32 = 2026;
 const IDC_BTN_SET_PTS: i32 = 2027;
+const IDC_LANGUAGE: i32 = 2028;
 
 // Hotkey edit box IDs
 const IDC_HK_SCORE: i32 = 2101;
@@ -514,6 +546,8 @@ struct Config {
     minimap_paused: bool,
     #[serde(default)]
     minimap_hold_live: bool,
+    #[serde(default = "default_language")]
+    language: String,
     #[serde(default)]
     hotkeys: Hotkeys,
 }
@@ -547,6 +581,7 @@ impl Default for Config {
             match_br_override: 0.0,
             minimap_paused: false,
             minimap_hold_live: false,
+            language: default_language(),
             hotkeys: Hotkeys::default(),
         }
     }
@@ -1444,7 +1479,7 @@ impl TrackerState {
             let pct = reward_pct_planes(earned);
             format!("{}/{} {}% {}", earned, target, pct, timer_str)
         } else {
-            format!("Wciśnij {} {}", self.cfg.hotkeys.score, timer_str)
+            format!("{} {} {}", tr("Wciśnij", "Press"), self.cfg.hotkeys.score, timer_str)
         };
 
         let top_line = if self.cfg.show_event_points {
@@ -1877,9 +1912,12 @@ impl WinOcr {
             let up = crop.resize_bilinear((crop.width * 2).max(200), (crop.height * 2).max(80));
             let raw = self.recognize(&up);
             let txt = raw.to_lowercase().replace(' ', "");
-            let hit = ["doboj", "dooju", "boju", "oju", "boj", "boi", "anul"]
-                .iter()
-                .any(|k| txt.contains(k));
+            let hit = [
+                "doboj", "dooju", "boju", "oju", "boj", "boi", "anul",
+                "tobattle", "battle", "cancel",
+            ]
+            .iter()
+            .any(|k| txt.contains(k));
             if self.debug {
                 println!("[DBG] {}: {:?} -> hit={}", label, raw.trim(), hit);
             }
@@ -2720,16 +2758,16 @@ unsafe fn show_tray_menu(hwnd: HWND) {
         (true, false, true, false)
     };
 
-    let _ = AppendMenuW(menu, MF_STRING, IDM_SETTINGS, &HSTRING::from("Ustawienia..."));
-    let _ = AppendMenuW(menu, MF_STRING, IDM_CAPTURE_MAP, &HSTRING::from("Zapisz mini-mapę (M)"));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_SETTINGS, &HSTRING::from(tr("Ustawienia...", "Settings...")));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_CAPTURE_MAP, &HSTRING::from(tr("Zapisz mini-mapę (M)", "Capture mini-map (M)")));
     let _ = AppendMenuW(
         menu,
         MF_STRING,
         IDM_PAUSE_MAP,
         &HSTRING::from(if map_paused {
-            "Wznów odświeżanie mapy"
+            tr("Wznów odświeżanie mapy", "Resume mini-map refresh")
         } else {
-            "Pauza odświeżania mapy"
+            tr("Pauza odświeżania mapy", "Pause mini-map refresh")
         }),
     );
     let _ = AppendMenuW(
@@ -2737,20 +2775,20 @@ unsafe fn show_tray_menu(hwnd: HWND) {
         MF_STRING,
         IDM_TOGGLE_MAP,
         &HSTRING::from(if map_on {
-            "Ukryj mini-mapę (Insert)"
+            tr("Ukryj mini-mapę (Insert)", "Hide mini-map (Insert)")
         } else {
-            "Pokaż mini-mapę (Insert)"
+            tr("Pokaż mini-mapę (Insert)", "Show mini-map (Insert)")
         }),
     );
-    let _ = AppendMenuW(menu, MF_STRING, IDM_RESET_TIMER, &HSTRING::from("Reset 15:00 (Delete)"));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_RESET_TIMER, &HSTRING::from(tr("Reset 15:00 (Delete)", "Reset 15:00 (Delete)")));
     let _ = AppendMenuW(
         menu,
         MF_STRING,
         IDM_TOGGLE_BOMB,
         &HSTRING::from(if bomb_on {
-            "Auto-zrzut bomb: WŁ (wyłącz)"
+            tr("Makro bomb: WŁ (wyłącz)", "Bomb macro: ON (disable)")
         } else {
-            "Auto-zrzut bomb: WYŁ (włącz)"
+            tr("Makro bomb: WYŁ (włącz)", "Bomb macro: OFF (enable)")
         }),
     );
     let _ = AppendMenuW(
@@ -2758,14 +2796,14 @@ unsafe fn show_tray_menu(hwnd: HWND) {
         MF_STRING,
         IDM_TOGGLE_SOUND,
         &HSTRING::from(if snd_on {
-            "Wycisz dźwięk"
+            tr("Wycisz dźwięk", "Mute sound")
         } else {
-            "Włącz dźwięk"
+            tr("Włącz dźwięk", "Unmute sound")
         }),
     );
-    let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_CSV, &HSTRING::from("Otwórz log CSV"));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_CSV, &HSTRING::from(tr("Otwórz log CSV", "Open CSV log")));
     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
-    let _ = AppendMenuW(menu, MF_STRING, IDM_EXIT, &HSTRING::from("Zamknij (Alt+Delete)"));
+    let _ = AppendMenuW(menu, MF_STRING, IDM_EXIT, &HSTRING::from(tr("Zamknij (Alt+Delete)", "Exit (Alt+Delete)")));
 
     let mut pt = POINT::default();
     let _ = GetCursorPos(&mut pt);
@@ -2826,13 +2864,13 @@ unsafe fn open_settings_window() {
     let sw = GetSystemMetrics(SM_CXSCREEN);
     let sh = GetSystemMetrics(SM_CYSCREEN);
     // Compute layout in logical 96-DPI units, then scale
-    let btn_y_log = 594;
+    let btn_y_log = 626;
     let ww = sc(740);
     let wh = sc(btn_y_log + 84);
     let hwnd = CreateWindowExW(
         Default::default(),
         &class_name,
-        &HSTRING::from(format!("WT Sim Buddy v{} — Ustawienia", VERSION)),
+        &HSTRING::from(format!("WT Sim Buddy v{} — {}", VERSION, tr("Ustawienia", "Settings"))),
         WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
         (sw - ww) / 2,
         (sh - wh) / 2,
@@ -2910,15 +2948,44 @@ unsafe fn open_settings_window() {
     };
 
     let mut y = 18;
-    add_label("Nick w grze:", 20, y, 165);
+    add_label(tr("Nick w grze:", "In-game nick:"), 20, y, 165);
     add_edit(&cfg.nick, 195, y, 175, IDC_NICK);
 
     y += 34;
-    add_label("Próg punktów cyklu:", 20, y, 165);
+    add_label(tr("Język / Language:", "Language / Język:"), 20, y, 165);
+    if let Ok(cb) = CreateWindowExW(
+        Default::default(),
+        &HSTRING::from("COMBOBOX"),
+        PCWSTR::null(),
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(CBS_DROPDOWNLIST as u32),
+        sc(195),
+        sc(y),
+        sc(175),
+        sc(120),
+        hwnd,
+        windows::Win32::UI::WindowsAndMessaging::HMENU(IDC_LANGUAGE as isize as *mut _),
+        hinst,
+        None,
+    ) {
+        set_ctrl_font(cb, hfont);
+        for item_txt in ["Auto (Windows)", "Polski (PL)", "English (EN)"] {
+            let item = HSTRING::from(item_txt);
+            let _ = SendMessageW(cb, CB_ADDSTRING, WPARAM(0), LPARAM(item.as_ptr() as isize));
+        }
+        let sel = match cfg.language.trim().to_ascii_lowercase().as_str() {
+            "pl" => 1,
+            "en" => 2,
+            _ => 0,
+        };
+        let _ = SendMessageW(cb, CB_SETCURSEL, WPARAM(sel), LPARAM(0));
+    }
+
+    y += 34;
+    add_label(tr("Próg punktów cyklu:", "Cycle target points:"), 20, y, 165);
     add_edit(&cfg.target_points.to_string(), 195, y, 175, IDC_TARGET);
 
     y += 34;
-    add_label("Era samolotu:", 20, y, 165);
+    add_label(tr("Era samolotu:", "Aircraft rank:"), 20, y, 165);
     if let Ok(cb) = CreateWindowExW(
         Default::default(),
         &HSTRING::from("COMBOBOX"),
@@ -2942,36 +3009,36 @@ unsafe fn open_settings_window() {
     }
 
     y += 34;
-    add_label("Mnożnik trybu (BS=2.3):", 20, y, 165);
+    add_label(tr("Mnożnik trybu (BS=2.3):", "Mode mult (SB=2.3):"), 20, y, 165);
     add_edit(&format!("{:.1}", cfg.event_mode_mult), 195, y, 175, IDC_MODE_MULT);
 
     y += 34;
-    add_label("Rozmiar mini-mapy (px):", 20, y, 165);
+    add_label(tr("Rozmiar mini-mapy (px):", "Mini-map size (px):"), 20, y, 165);
     add_edit(&cfg.minimap_size.to_string(), 195, y, 175, IDC_MAP_SIZE);
 
     y += 34;
-    add_label("Opacity mini-mapy (%):", 20, y, 165);
+    add_label(tr("Opacity mini-mapy (%):", "Mini-map opacity (%):"), 20, y, 165);
     let pct = (cfg.minimap_opacity as f32 / 255.0 * 100.0).round() as u32;
     add_edit(&pct.to_string(), 195, y, 175, IDC_MAP_OPACITY);
 
     y += 34;
-    add_label("SL/min (z karty, 0=off):", 20, y, 165);
+    add_label(tr("SL/min (z karty, 0=off):", "SL/min (card, 0=off):"), 20, y, 165);
     add_edit(&cfg.sl_per_min.to_string(), 195, y, 175, IDC_SL_PER_MIN);
 
     y += 34;
-    add_label("RP/min (opcj., 0=off):", 20, y, 165);
+    add_label(tr("RP/min (opcj., 0=off):", "RP/min (opt., 0=off):"), 20, y, 165);
     add_edit(&cfg.rp_per_min.to_string(), 195, y, 175, IDC_RP_PER_MIN);
 
     y += 34;
-    add_label("Liczba bomb (zrzutów):", 20, y, 165);
+    add_label(tr("Liczba bomb (zrzutów):", "Bomb drop count:"), 20, y, 165);
     add_edit(&cfg.bomb_count.to_string(), 195, y, 175, IDC_BOMB_COUNT);
 
     y += 34;
-    add_label("Klawisz bomby:", 20, y, 165);
+    add_label(tr("Klawisz bomby:", "Bomb release key:"), 20, y, 165);
     add_edit(&cfg.bomb_key, 195, y, 175, IDC_BOMB_KEY);
 
     y += 34;
-    add_label("Liczba baz (3 lub 4):", 20, y, 165);
+    add_label(tr("Liczba baz (3 lub 4):", "Base count (3 or 4):"), 20, y, 165);
     if let Ok(cb) = CreateWindowExW(
         Default::default(),
         &HSTRING::from("COMBOBOX"),
@@ -2987,7 +3054,11 @@ unsafe fn open_settings_window() {
         None,
     ) {
         set_ctrl_font(cb, hfont);
-        for item_txt in ["4 bazy (SB EC)", "3 bazy (więcej HP niskie BR)"] {
+        let b_opts = [
+            tr("4 bazy (SB EC)", "4 bases (SB EC)"),
+            tr("3 bazy (więcej HP niskie BR)", "3 bases (more HP low BR)"),
+        ];
+        for item_txt in b_opts {
             let item = HSTRING::from(item_txt);
             let _ = SendMessageW(cb, CB_ADDSTRING, WPARAM(0), LPARAM(item.as_ptr() as isize));
         }
@@ -2996,7 +3067,7 @@ unsafe fn open_settings_window() {
     }
 
     y += 34;
-    add_label("BR meczu (0=auto):", 20, y, 165);
+    add_label(tr("BR meczu (0=auto):", "Match BR (0=auto):"), 20, y, 165);
     add_edit(
         &if cfg.match_br_override > 0.0 {
             format!("{:.1}", cfg.match_br_override)
@@ -3010,16 +3081,16 @@ unsafe fn open_settings_window() {
     );
 
     y += 38;
-    add_chk("Pokaż pkt eventowe", cfg.show_event_points, 20, y, 170, IDC_CHK_EVENT);
-    add_chk("Alerty dźwiękowe", cfg.sound_enabled, 200, y, 170, IDC_CHK_SOUND);
+    add_chk(tr("Pokaż pkt eventowe", "Show event pts"), cfg.show_event_points, 20, y, 170, IDC_CHK_EVENT);
+    add_chk(tr("Alerty dźwiękowe", "Sound alerts"), cfg.sound_enabled, 200, y, 170, IDC_CHK_SOUND);
 
     y += 28;
-    add_chk("Mini-mapa aktywna", cfg.minimap_enabled, 20, y, 170, IDC_CHK_MINIMAP);
-    add_chk("Zapisuj cykle CSV", cfg.log_cycles, 200, y, 170, IDC_CHK_CSV);
+    add_chk(tr("Mini-mapa aktywna", "Mini-map enabled"), cfg.minimap_enabled, 20, y, 170, IDC_CHK_MINIMAP);
+    add_chk(tr("Zapisuj cykle CSV", "Log cycles CSV"), cfg.log_cycles, 200, y, 170, IDC_CHK_CSV);
 
     y += 28;
-    add_chk("Włącz makro bomb (ON)", cfg.bomb_enabled, 20, y, 175, IDC_CHK_BOMB);
-    add_chk("Live gdy trzymam M", cfg.minimap_hold_live, 200, y, 175, IDC_CHK_MAP_HOLD_LIVE);
+    add_chk(tr("Włącz makro bomb (ON)", "Enable bomb macro"), cfg.bomb_enabled, 20, y, 175, IDC_CHK_BOMB);
+    add_chk(tr("Live gdy trzymam M", "Live while holding M"), cfg.minimap_hold_live, 200, y, 175, IDC_CHK_MAP_HOLD_LIVE);
 
     // Manual recovery overrides (explicit buttons so live state isn't overwritten while typing)
     let (cur_timer_str, cur_base_str, cur_tot_str) = {
@@ -3047,7 +3118,7 @@ unsafe fn open_settings_window() {
     if let Ok(b) = CreateWindowExW(
         Default::default(),
         &HSTRING::from("BUTTON"),
-        &HSTRING::from("Ustaw timer"),
+        &HSTRING::from(tr("Ustaw timer", "Set timer")),
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(BS_PUSHBUTTON as u32),
         sc(265),
         sc(y - 1),
@@ -3062,13 +3133,13 @@ unsafe fn open_settings_window() {
     }
 
     y += 32;
-    add_label("Baza / Suma pkt:", 20, y, 115);
+    add_label(tr("Baza / Suma pkt:", "Base / Total pts:"), 20, y, 115);
     add_edit(&cur_base_str, 140, y, 54, IDC_MANUAL_BASE);
     add_edit(&cur_tot_str, 200, y, 55, IDC_MANUAL_TOTAL);
     if let Ok(b) = CreateWindowExW(
         Default::default(),
         &HSTRING::from("BUTTON"),
-        &HSTRING::from("Ustaw pkt"),
+        &HSTRING::from(tr("Ustaw pkt", "Set pts")),
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE(BS_PUSHBUTTON as u32),
         sc(265),
         sc(y - 1),
@@ -3083,22 +3154,22 @@ unsafe fn open_settings_window() {
     }
 
     // Right column: configurable hotkeys
-    add_label("Skróty klawiszowe (np. M, F9, NumpadAdd):", 405, 18, 300);
+    add_label(tr("Skróty klawiszowe (Esc = usuń):", "Hotkeys (Esc = clear):"), 405, 18, 300);
     let hk_rows: [(&str, &str, i32); 14] = [
-        ("Odczyt wyniku:", &cfg.hotkeys.score, IDC_HK_SCORE),
-        ("Reset 15:00:", &cfg.hotkeys.reset, IDC_HK_RESET),
-        ("Reset pkt/600:", &cfg.hotkeys.reset_score, IDC_HK_RESET_PTS),
-        ("Baza = 0:", &cfg.hotkeys.base_zero, IDC_HK_BASE0),
-        ("Zamknij:", &cfg.hotkeys.exit, IDC_HK_EXIT),
-        ("Zapisz mini-mapę:", &cfg.hotkeys.capture_map, IDC_HK_MAP),
-        ("Pauza mapy:", &cfg.hotkeys.pause_map, IDC_HK_MAP_PAUSE),
-        ("Pokaż/ukryj mapę:", &cfg.hotkeys.toggle_map, IDC_HK_MAP_TOG),
-        ("Zmień erę:", &cfg.hotkeys.cycle_era, IDC_HK_ERA),
-        ("Rozmiar mapy:", &cfg.hotkeys.cycle_map_size, IDC_HK_SZ_CYCLE),
-        ("Opacity mapy:", &cfg.hotkeys.cycle_map_opacity, IDC_HK_OP_CYCLE),
-        ("Zoom mapy:", &cfg.hotkeys.cycle_map_zoom, IDC_HK_ZOOM_CYCLE),
-        ("Zrzut bomb:", &cfg.hotkeys.bomb_trigger, IDC_HK_BOMB_TRIG),
-        ("Wł/wył bomby:", &cfg.hotkeys.bomb_toggle, IDC_HK_BOMB_TOG),
+        (tr("Odczyt wyniku:", "Read score:"), &cfg.hotkeys.score, IDC_HK_SCORE),
+        (tr("Reset 15:00:", "Reset 15:00:"), &cfg.hotkeys.reset, IDC_HK_RESET),
+        (tr("Reset pkt/600:", "Reset pts/600:"), &cfg.hotkeys.reset_score, IDC_HK_RESET_PTS),
+        (tr("Baza = 0:", "Base = 0:"), &cfg.hotkeys.base_zero, IDC_HK_BASE0),
+        (tr("Zamknij:", "Exit:"), &cfg.hotkeys.exit, IDC_HK_EXIT),
+        (tr("Zapisz mini-mapę:", "Capture map:"), &cfg.hotkeys.capture_map, IDC_HK_MAP),
+        (tr("Pauza mapy:", "Pause map:"), &cfg.hotkeys.pause_map, IDC_HK_MAP_PAUSE),
+        (tr("Pokaż/ukryj mapę:", "Toggle map:"), &cfg.hotkeys.toggle_map, IDC_HK_MAP_TOG),
+        (tr("Zmień erę:", "Cycle rank:"), &cfg.hotkeys.cycle_era, IDC_HK_ERA),
+        (tr("Rozmiar mapy:", "Map size:"), &cfg.hotkeys.cycle_map_size, IDC_HK_SZ_CYCLE),
+        (tr("Opacity mapy:", "Map opacity:"), &cfg.hotkeys.cycle_map_opacity, IDC_HK_OP_CYCLE),
+        (tr("Zoom mapy:", "Map zoom:"), &cfg.hotkeys.cycle_map_zoom, IDC_HK_ZOOM_CYCLE),
+        (tr("Zrzut bomb:", "Drop bombs:"), &cfg.hotkeys.bomb_trigger, IDC_HK_BOMB_TRIG),
+        (tr("Wł/wył bomby:", "Toggle bombs:"), &cfg.hotkeys.bomb_toggle, IDC_HK_BOMB_TOG),
     ];
     let mut hy = 46;
     for (lbl, val, id) in hk_rows {
@@ -3109,8 +3180,8 @@ unsafe fn open_settings_window() {
 
     let by = btn_y_log.max(hy + 14).max(y + 38);
     for (label, x, w, id) in [
-        ("Test dźwięku", 20, 120, IDC_BTN_TEST_SND),
-        ("Zamknij", 585, 110, IDC_BTN_CANCEL),
+        (tr("Test dźwięku", "Test sound"), 20, 120, IDC_BTN_TEST_SND),
+        (tr("Zamknij", "Close"), 585, 110, IDC_BTN_CANCEL),
     ] {
         if let Ok(b) = CreateWindowExW(
             Default::default(),
@@ -3228,7 +3299,7 @@ unsafe fn apply_and_save_settings(hwnd: HWND, flash_msg: bool) {
         st.cfg.bomb_count = bc.clamp(0, 100);
     }
     let bkey = read_ctrl_text(hwnd, IDC_BOMB_KEY);
-    if bkey != "Wciśnij klawisz..." {
+    if bkey != "Wciśnij klawisz..." && bkey != "Press a key..." {
         if bkey.is_empty() || parse_hotkey(&bkey).is_some() {
             st.cfg.bomb_key = bkey;
         }
@@ -3236,6 +3307,16 @@ unsafe fn apply_and_save_settings(hwnd: HWND, flash_msg: bool) {
     if let Ok(cb) = GetDlgItem(hwnd, IDC_BASE_COUNT) {
         let sel = SendMessageW(cb, CB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
         st.cfg.base_count = if sel == 1 { 3 } else { 4 };
+    }
+    if let Ok(cb) = GetDlgItem(hwnd, IDC_LANGUAGE) {
+        let sel = SendMessageW(cb, CB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
+        let lang = match sel {
+            1 => "pl",
+            2 => "en",
+            _ => "auto",
+        };
+        st.cfg.language = lang.to_string();
+        update_lang_flag(lang);
     }
     if let Ok(br) = read_ctrl_text(hwnd, IDC_MATCH_BR).replace(',', ".").parse::<f32>() {
         st.cfg.match_br_override = if br <= 0.0 { 0.0 } else { br.clamp(1.0, 15.0) };
@@ -3257,7 +3338,7 @@ unsafe fn apply_and_save_settings(hwnd: HWND, flash_msg: bool) {
             return;
         }
         let s = read_ctrl_text(hwnd, cid);
-        if s == "Wciśnij klawisz..." {
+        if s == "Wciśnij klawisz..." || s == "Press a key..." {
             return;
         }
         if s.is_empty() {
@@ -3313,7 +3394,7 @@ unsafe extern "system" fn settings_wnd_proc(
 ) -> LRESULT {
     const EN_SETFOCUS: u32 = 0x0100;
     const EN_KILLFOCUS: u32 = 0x0200;
-    const CAPTURE_TEXT: &str = "Wciśnij klawisz...";
+    let capture_text = tr("Wciśnij klawisz...", "Press a key...");
 
     match msg {
         WM_TIMER if wp.0 == 99 => {
@@ -3425,11 +3506,11 @@ unsafe extern "system" fn settings_wnd_proc(
                     if CAPTURE_HK_ID != id {
                         cancel_hotkey_capture(hwnd);
                         let prev = read_ctrl_text(hwnd, id);
-                        if prev != CAPTURE_TEXT {
+                        if prev != capture_text {
                             CAPTURE_HK_PREV = Some(prev);
                         }
                         CAPTURE_HK_ID = id;
-                        set_ctrl_text(hwnd, id, CAPTURE_TEXT);
+                        set_ctrl_text(hwnd, id, capture_text);
                         SetTimer(hwnd, 99, 30, None);
                     }
                     return LRESULT(0);
@@ -3502,7 +3583,7 @@ unsafe extern "system" fn settings_wnd_proc(
                 | IDC_CHK_MAP_HOLD_LIVE => {
                     apply_and_save_settings(hwnd, false);
                 }
-                IDC_ERA | IDC_BASE_COUNT if notif == 1 /* CBN_SELCHANGE */ => {
+                IDC_ERA | IDC_BASE_COUNT | IDC_LANGUAGE if notif == 1 /* CBN_SELCHANGE */ => {
                     apply_and_save_settings(hwnd, false);
                 }
                 _ => {
@@ -3975,6 +4056,7 @@ fn main() {
 
     println!("=== WT Sim Buddy v{} (Native Win32 + Windows.Media.Ocr) ===", VERSION);
     let cfg = load_or_prompt_config(cli_nick);
+    update_lang_flag(&cfg.language);
     let nick = cfg.nick.clone();
     let state = Arc::new(Mutex::new(TrackerState::new(cfg)));
     unsafe {
