@@ -1,0 +1,684 @@
+usa-bf2c-1	BF2C-1	1	1	fighter	4xAN-M30A1	98	4xAN-M30A1 (98kg)
+usa-sb2u-2	SB2U-2	1	1.3	bomber	1xType A	508	1xType A (508kg)
+usa-sb2u-3	SB2U-3	1	1.7	bomber	1xType A	508	1xType A (508kg)
+usa-tbf-1c	TBF-1C	1	2	bomber	2xAN-M64A1	326	2xAN-M64A1 (326kg)
+usa-sbd-3	SBD-3	1	1.7	bomber	1xType A	508	1xType A (508kg)
+usa-tbd-1	TBD-1	1	1.7	bomber	1xGP Mk9	336	1xGP Mk9 (336kg)
+usa-b-18a	B-18A	1	1.7	bomber	4xAN-M30A1	98	4xAN-M30A1 (98kg)
+usa-pby-5	PBY-5	1	2	bomber	1xType A	508	1xType A (508kg)
+usa-pby-5a	PBY-5A	1	2	bomber	1xType A	508	1xType A (508kg)
+usa-pbm-1	PBM-1	1	2	bomber	1xAN-M65A1	318	1xAN-M65A1 (318kg)
+usa-b-10b	B-10B	1	1.7	bomber	1xAN-M65A1	318	1xAN-M65A1 (318kg)
+usa-f6f-5	F6F-5	2	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-f4u-1a	F4U-1A	2	3.3	fighter	1xAN-M65A1	318	1xAN-M65A1 (318kg)
+usa-f4u-1d	F4U-1D	2	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-a-36	A-36	2	2.7	assault	2xAN-M64A1	326	2xAN-M64A1 (326kg)
+usa-a-20g-25	A-20G-25	2	3	assault	2xAN-M64A1	326	2xAN-M64A1 (326kg)
+usa-sb2c-1c	SB2C-1C	2	3	bomber	1xType A	508	1xType A (508kg)
+usa-sb2c-4	SB2C-4	2	3.7	bomber	1xType A	508	1xType A (508kg)
+usa-b-34	B-34	2	2.7	bomber	4xAN-M57	234	4xAN-M57 (234kg)
+usa-b-25j-1	B-25J-1	2	3.7	bomber	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-b-25j-20	B-25J-20	2	4.3	bomber	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-pbm-3	PBM-3	2	3	bomber	1xType A	508	1xType A (508kg)
+usa-p-51d-5	P-51D-5	3	5	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-p-47d-22-re	P-47D-22-RE	3	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-p-47d-25	P-47D-25	3	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-p-47d-28	P-47D-28	3	4.3	fighter	2xAN-M65A1+1xAN-M64A1	800	2xAN-M65A1+1xAN-M64A1 (800kg)
+usa-p-47n-15	P-47N-15	3	4.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-f4u-4	F4U-4	3	5.3	fighter	6xAN-M30A1+2xAN-M57+1xAN-M65A1	582	6xAN-M30A1+2xAN-M57+1xAN-M65A1 (582kg)
+usa-f8f-1	F8F-1	3	6	fighter	2xType A	1016	2xType A (1016kg)
+usa-f6f-5n	F6F-5N	3	4.3	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-pbj-1j	PBJ-1J	3	4	assault	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-pbj-1h	PBJ-1H	3	4.3	assault	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-p-61c-1	P-61C-1	3	5	fighter	3xAN-M65A1	955	3xAN-M65A1 (955kg)
+usa-b-26b	B-26B	3	4.7	bomber	10xAN-M30A1	245	10xAN-M30A1 (245kg)
+usa-b-17e	B-17E	3	5.7	bomber	5xAN-M64A1	814	5xAN-M64A1 (814kg)
+usa-b-17e-l	B-17E/L	3	5.7	bomber	3xAN-M65A1	955	3xAN-M65A1 (955kg)
+usa-pb4y-2	PB4Y-2	3	5.7	bomber	2xType A	1016	2xType A (1016kg)
+usa-btd-1	BTD-1	3	4	bomber	1xType A	508	1xType A (508kg)
+usa-fr-1-fireball	FR-1 Fireball	3	4.3	fighter	1xType A	508	1xType A (508kg)
+usa-pbm-5a	PBM-5A	3	3.7	bomber	1xType A	508	1xType A (508kg)
+usa-pv-2d	PV-2D	3	3.3	bomber	1xType A	508	1xType A (508kg)
+usa-f-82e	F-82E	4	5	fighter	1xAN-M66A2+1xAN-M64A1	795	1xAN-M66A2+1xAN-M64A1 (795kg) | 2xAN-M65A1+8xHVAR (673kg)
+usa-p-51d-30	P-51D-30	4	5.3	fighter	2xMk 78	0	2xMk 78
+usa-p-51h-5-na	P-51H-5-NA	4	6.7	fighter	2xMk 78	0	2xMk 78
+usa-f4u-4b	F4U-4B	4	5.7	fighter	2xAN-M65A1+2xAN-M57	754	2xAN-M65A1+2xAN-M57 (754kg)
+usa-f8f-1b	F8F-1B	4	6.3	fighter	2xType A	1016	2xType A (1016kg)
+usa-a-26b-10	A-26B-10	4	5	assault	5xAN-M64A1	814	5xAN-M64A1 (814kg) | 16xAN-M30A1 (392kg)
+usa-a-26b-50	A-26B-50	4	5.7	assault	5xAN-M64A1	814	5xAN-M64A1 (814kg) | 16xAN-M30A1 (392kg)
+usa-ad-2	AD-2	4	5.7	assault	1xMk 78+5xHVAR	23	1xMk 78+5xHVAR (23kg) | 2xType A (1016kg)
+usa-ad-4	AD-4	4	5.7	assault	1xAN-M66A2+32xFFAR	670	1xAN-M66A2+32xFFAR (670kg) | 2xType A (1016kg)
+usa-am-1	AM-1	4	5.3	assault	1xAN-M66A2+2xAN-M57	749	1xAN-M66A2+2xAN-M57 (749kg)
+usa-b-17g-60-ve	B-17G-60-VE	4	6.3	bomber	5xHE M32	762	5xHE M32 (762kg)
+usa-b-24d-25-co	B-24D-25-CO	4	6	bomber	2xAN-M66A2	1264	2xAN-M66A2 (1264kg)
+usa-b-29a-bn	B-29A-BN	4	7	bomber	8xAN-M64A1	1302	8xAN-M64A1 (1302kg) | 4xAN-M65A1 (1274kg) | 2xAN-M66A2 (1264kg)
+usa-xa-38	XA-38	4	4.7	assault	4xAN-M64A1	651	4xAN-M64A1 (651kg)
+usa-p-51d-20-na	P-51D-20-NA	4	5	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+usa-p-47m-1-re	P-47M-1-RE	4	5.7	fighter	3xAN-M65A1	955	3xAN-M65A1 (955kg)
+usa-p-47m-1-re-2	P-47M-1-RE	4	5.7	fighter	3xAN-M65A1	955	3xAN-M65A1 (955kg)
+usa-a-1h	A-1H	4	6.3	assault	1xBLU-1+1xMk 81	61	1xBLU-1+1xMk 81 (61kg) | 1xBLU-1+1xMk 82 (118kg) | 2xAN-M64A1+2xMk 82+2xMk 81 (683kg)
+usa-a-26c-45	A-26C-45	4	5.7	bomber	5xAN-M64A1	814	5xAN-M64A1 (814kg)
+usa-a-26c-45dt	A-26C-45DT	4	5.7	bomber	5xAN-M64A1	814	5xAN-M64A1 (814kg)
+usa-au-1	AU-1	4	5.7	assault	1xAN-M66A2+2xAN-M57	749	1xAN-M66A2+2xAN-M57 (749kg)
+usa-f7f-3	F7F-3	4	6.7	fighter	2xType A	1016	2xType A (1016kg)
+usa-f-84g-21-re	F-84G-21-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+usa-f-84f	F-84F	5	8.7	assault	1xBLU-1+1xMk 84	579	1xBLU-1+1xMk 84 (579kg) | 2xMk 84+1xMk 81 (1219kg)
+usa-b-57a	B-57A	5	7.7	bomber	8xAN-M64A1	1302	8xAN-M64A1 (1302kg)
+usa-b-57b	B-57B	5	8	bomber	2xBLU-27	0	2xBLU-27
+usa-a2d-1	A2D-1	5	7	assault	16xAN-M57	936	16xAN-M57 (936kg) | 14xAN-M57 (819kg)
+usa-f-104c	F-104C	6	9.7	fighter	2xBLU-1	0	2xBLU-1
+usa-f-100d	F-100D	6	9.7	fighter	2xBLU-27	0	2xBLU-27
+usa-f3h-2	F3H-2	6	9.3	fighter	1xMk 84+1xMk 82+4xMk 81+1xAN-M64A1	1104	1xMk 84+1xMk 82+4xMk 81+1xAN-M64A1 (1104kg)
+usa-a-4b	A-4B	6	9	assault	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-fj-4b	FJ-4B	6	9	assault	2xMk 77+1xMk 81	61	2xMk 77+1xMk 81 (61kg)
+usa-av-8c	AV-8C	6	9.7	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg)
+usa-b-66b	B-66B	6	9	bomber	2xM118	2121	2xM118 (2121kg)
+usa-a-4e-early	A-4E Early	6	9.3	assault	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-av-8a	AV-8A	6	9.7	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg)
+usa-a-10a	A-10A	6	10.7	assault	2xMk 84+1xMk 82	1275	2xMk 84+1xMk 82 (1275kg)
+usa-fj-4b-vmf-232	FJ-4B VMF-232	6	9	assault	2xMk 77+1xMk 81	61	2xMk 77+1xMk 81 (61kg)
+usa-b-52h	B-52H	6	8.7	bomber	2xMk 84+1xM117	1364	2xMk 84+1xM117 (1364kg) | 6xM117+2xMk 82 (1475kg) | 4xM117+4xMk 82 (1297kg)
+usa-f-5e	F-5E	7	11.3	fighter	1xMk 84+2xMk 83+2xAGM-65B	1226	1xMk 84+2xMk 83+2xAGM-65B (1226kg)
+usa-f-4c	F-4C	7	10.3	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+usa-f-4e	F-4E	7	10.7	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+usa-f-8e	F-8E	7	10.3	fighter	2xMk 84+4xZuni	1193	2xMk 84+4xZuni (1193kg)
+usa-f-4j	F-4J	7	12	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4 | 10xMk 82 (1176kg) | 2xMk 79
+usa-a-10a-late	A-10A Late	7	10.7	assault	2xMk 84+1xMk 82	1275	2xMk 84+1xMk 82 (1275kg)
+usa-a-7d	A-7D	7	10	assault	2xBLU-27	0	2xBLU-27
+usa-a-7e	A-7E	7	10.3	assault	3xMk 77	0	3xMk 77
+usa-a-10c	A-10C	7	11.7	assault	2xGBU-64+1xMk 82	1275	2xGBU-64+1xMk 82 (1275kg) | 2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+usa-f-105d	F-105D	7	10	assault	2xBLU-27	0	2xBLU-27
+usa-f-111a	F-111A	7	10.3	assault	2xMk 84+1xM117	1364	2xMk 84+1xM117 (1364kg) | 2xBLU-1
+usa-f-111f	F-111F	7	11.7	assault	8xM117	1653	8xM117 (1653kg) | 2xMk 84+2xMk 82 (1392kg) | 10xMk 82 (1176kg)
+usa-f-5c	F-5C	7	10.7	fighter	1xMk 84+2xMk 83+1xM117	1330	1xMk 84+2xMk 83+1xM117 (1330kg)
+usa-a-6e-tram	A-6E TRAM	7	10.7	assault	5xMk 83	1362	5xMk 83 (1362kg) | 6xMk 82+1xMk 84 (1284kg)
+usa-f-4s	F-4S	7	12	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4 | 10xMk 82 (1176kg) | 2xMk 79
+usa-f-5a	F-5A	7	10.7	fighter	1xMk 84+2xMk 83+1xM117	1330	1xMk 84+2xMk 83+1xM117 (1330kg)
+usa-a-7k	A-7K	7	10.7	assault	2xBLU-27	0	2xBLU-27
+usa-av-8b-na	AV-8B (NA)	7	11.7	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg) | 2xmk-77-mod-4+1xJSOW (118kg) | 2xmk-77-mod-4+2xAGM-65F (89kg)
+usa-f-16a	F-16A	8	12.7	fighter	2xBLU-27	0	2xBLU-27
+usa-f-16cm	F-16CM	8	14	fighter	2xBLU-27	0	2xBLU-27
+usa-f-15a	F-15A	8	12.7	fighter	3xGBU-8	1736	3xGBU-8 (1736kg)
+usa-f-15c-msip-ii	F-15C MSIP II	8	14	fighter	2xBLU-27	0	2xBLU-27 | 3xGBU-64 (1736kg)
+usa-f-a-18a	F/A-18A	8	12.3	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-f-14a-early	F-14A Early	8	12.3	fighter	2xMk 84+4xZuni	1193	2xMk 84+4xZuni (1193kg)
+usa-f-14b	F-14B	8	12.7	fighter	2xGBU-31+4xZuni	1193	2xGBU-31+4xZuni (1193kg)
+usa-f-14d-vf-11	F-14D VF-11	8	12.7	fighter	2xGBU-31+4xZuni	1193	2xGBU-31+4xZuni (1193kg)
+usa-f-a-18c-late	F/A-18C Late	8	14	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-av-8b-plus	AV-8B Plus	8	13	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg) | 2xmk-77-mod-4+1xJSOW (118kg) | 2xmk-77-mod-4+2xAGM-65F (89kg)
+usa-f-15e	F-15E	8	14.3	assault	2xGBU-64+2xGBU-39	1210	2xGBU-64+2xGBU-39 (1210kg) | 2xAGM-130+1xJSOW (1275kg)
+usa-f-20a	F-20A	8	12.7	fighter	2xBLU-1	0	2xBLU-1
+usa-f-a-18c-early	F/A-18C Early	8	12.7	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-f-14d	F-14D	8	12.7	fighter	2xGBU-31+4xZuni	1193	2xGBU-31+4xZuni (1193kg)
+usa-f-16xl	F-16XL	8	13.3	fighter	2xMk 84+1xMk 82	1275	2xMk 84+1xMk 82 (1275kg)
+usa-f-14a-iriaf	F-14A IRIAF	8	13	fighter	2xMk 84+4xZuni	1193	2xMk 84+4xZuni (1193kg)
+usa-f-a-18d	F/A-18D	8	13.7	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-f-16cm-pobit	F-16CM PoBIT	9	14.3	fighter	2xBLU-27	0	2xBLU-27
+usa-f-15c-g-eagle	F-15C G. Eagle	9	15.3	fighter	2xBLU-27	0	2xBLU-27 | 3xGBU-64 (1736kg)
+usa-f-a-18e	F/A-18E	9	15.3	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+usa-f-15ex	F-15EX	9	15.3	assault	2xGBU-64+2xGBU-39	1210	2xGBU-64+2xGBU-39 (1210kg) | 2xAGM-130+1xJSOW (1275kg)
+germany-do-17-z-7	Do 17 Z-7	1	1.3	fighter	4xSC50	100	4xSC50 (100kg)
+germany-do-217-j-1	Do 217 J-1	1	2.7	fighter	5xSC50	125	5xSC50 (125kg)
+germany-hs-123-a-1	Hs 123 A-1	1	1.3	bomber	4xSC50	100	4xSC50 (100kg)
+germany-ju-87-b-2	Ju 87 B-2	1	1.3	bomber	4xSC50	100	4xSC50 (100kg)
+germany-ju-87-r-2	Ju 87 R-2	1	1.3	bomber	1xSC1000	600	1xSC1000 (600kg)
+germany-do-17-e-1	Do 17 E-1	1	1.3	bomber	4xSC50	100	4xSC50 (100kg)
+germany-do-17-z-2	Do 17 Z-2	1	1.7	bomber	4xSC50	100	4xSC50 (100kg)
+germany-he-115-c-1	He 115 C-1	1	1.3	bomber	1xFC250	0	1xFC250
+germany-bv-138-c-1	BV 138 C-1	1	1.7	bomber	4xSC50	100	4xSC50 (100kg)
+germany-he-111-h-3	He 111 H-3	1	2.3	bomber	1xFC250	0	1xFC250
+germany-ju-87-r-2-2	Ju 87 R-2	1	1.3	bomber	1xSC1000	600	1xSC1000 (600kg)
+germany-bf-109-e-4	Bf 109 E-4	2	3	fighter	1xFC250	0	1xFC250
+germany-bf-109-f-1	Bf 109 F-1	2	3.3	fighter	1xFC250	0	1xFC250
+germany-bf-109-f-2	Bf 109 F-2	2	3.7	fighter	1xFC250	0	1xFC250
+germany-c-3604	C-3604	2	2.7	assault	2xSB200	275	2xSB200 (275kg)
+germany-ju-88-c-6	Ju 88 C-6	2	2.7	fighter	5xSC50	125	5xSC50 (125kg)
+germany-do-217-n-1	Do 217 N-1	2	3.3	fighter	5xSC50	125	5xSC50 (125kg)
+germany-bf-110-c-7	Bf 110 C-7	2	3	assault	1xFC250	0	1xFC250
+germany-bf-110-f-2	Bf 110 F-2	2	3.3	assault	1xFC250	0	1xFC250
+germany-ju-87-d-3	Ju 87 D-3	2	2.3	bomber	1xFC250	0	1xFC250
+germany-ju-87-d-5	Ju 87 D-5	2	3.3	bomber	1xFC250	0	1xFC250
+germany-me-210a-1	Me 210A-1	2	2.7	assault	5xSC50	125	5xSC50 (125kg)
+germany-fw-200-c-1	Fw 200 C-1	2	3	bomber	2xSC500	520	2xSC500 (520kg)
+germany-ju-88-a-1	Ju 88 A-1	2	2.7	bomber	1xFC250	0	1xFC250
+germany-ju-88-a-4	Ju 88 A-4	2	2.7	bomber	1xFC250	0	1xFC250
+germany-he-111-h-6	He 111 H-6	2	2.7	bomber	1xFC250	0	1xFC250
+germany-he-111-h-16	He 111 H-16	2	3.7	bomber	1xFC250	0	1xFC250
+germany-bf-109-t-2	Bf 109 T-2	2	3	fighter	1xFC250	0	1xFC250
+germany-bv-238	BV 238	2	4	bomber	4xSC250	500	4xSC250 (500kg)
+germany-wellington-ic	Wellington Ic	2	3	bomber	5xG.P.250	143	5xG.P.250 (143kg)
+germany-bf-109-e-7-u2	Bf 109 E-7/U2	2	3	fighter	1xFC250	0	1xFC250
+germany-s-m-79-serie-1	S.M.79 serie 1	2	2	bomber	3xGP 100	152	3xGP 100 (152kg)
+germany-s-m-79-serie-8	S.M.79 serie 8	2	2.3	bomber	4xGP 100	202	4xGP 100 (202kg)
+germany-bf-109-f-4	Bf 109 F-4	3	4	fighter	1xFC250	0	1xFC250
+germany-bf-109-f-4-trop	Bf 109 F-4/trop	3	4	fighter	1xFC250	0	1xFC250
+germany-fw-190-a-5-u2	Fw 190 A-5/U2	3	4.7	fighter	1xFC500	0	1xFC500
+germany-fw-190-d-9	Fw 190 D-9	3	5.7	fighter	1xFC500+4xSC50	100	1xFC500+4xSC50 (100kg)
+germany-bf-110-g-2	Bf 110 G-2	3	3.7	assault	1xSC1000	600	1xSC1000 (600kg)
+germany-bf-110-g-4	Bf 110 G-4	3	3.7	assault	1xSC1000	600	1xSC1000 (600kg)
+germany-me-410-a-1	Me 410 A-1	3	3.7	assault	8xSC50	200	8xSC50 (200kg)
+germany-do-335-a-1	Do 335 A-1	3	5	assault	1xSC500+2xSC250	510	1xSC500+2xSC250 (510kg)
+germany-me-264	Me 264	3	5	bomber	4xSC500	1040	4xSC500 (1040kg)
+germany-do-217-e-2	Do 217 E-2	3	4	bomber	1xFC250	0	1xFC250 | 1xSC1000 (600kg) | 9xSC50 (225kg)
+germany-do-217-e-4	Do 217 E-4	3	4.3	bomber	1xFC250	0	1xFC250 | 1xSC1000 (600kg) | 9xSC50 (225kg)
+germany-mistel-2	Mistel 2	3	4	bomber	1xMistel	2176	1xMistel (2176kg)
+germany-bf-109-g-2-trop	Bf 109 G-2/trop	4	4.3	fighter	1xFC250	0	1xFC250
+germany-bf-109-g-6	Bf 109 G-6	4	4.7	fighter	1xFC250	0	1xFC250
+germany-fw-190-d-12	Fw 190 D-12	4	5.7	fighter	1xFC500+4xSC50	100	1xFC500+4xSC50 (100kg)
+germany-fw-190-f-8	Fw 190 F-8	4	4.3	assault	1xSC1000+3xSC50	675	1xSC1000+3xSC50 (675kg)
+germany-do-217-k-1	Do 217 K-1	4	5.3	bomber	2xFC250	0	2xFC250 | 2xSC1000 (1200kg) | 14xSC50 (350kg)
+germany-do-217-m-1	Do 217 M-1	4	5.7	bomber	2xFC250	0	2xFC250 | 2xSC1000 (1200kg) | 14xSC50 (350kg)
+germany-ju-188-a-2	Ju 188 A-2	4	5.3	bomber	1xSC1000+3xSC50	675	1xSC1000+3xSC50 (675kg) | 1xFC500+1xSC250+1xSC50 (150kg) | 1xFC250+5xSC50 (125kg)
+germany-he-177-a-5	He 177 A-5	4	6.3	bomber	1xSC1800	1000	1xSC1800 (1000kg) | 2xFC250 | 2xFC500
+germany-ju-288-c	Ju 288 C	4	6	bomber	2xFC250	0	2xFC250 | 1xSB2500 (2736kg) | 1xSC1800 (1000kg)
+germany-he-177-a-3	He 177 A-3	4	6.3	bomber	1xSC1800	1000	1xSC1800 (1000kg) | 2xFC250 | 2xFC500
+germany-ia-58a	IA.58A	4	4.3	assault	2xINC-220	0	2xINC-220
+germany-ar-234-b-2	Ar 234 B-2	5	6.7	bomber	1xSC1000+2xSC250	850	1xSC1000+2xSC250 (850kg)
+germany-ar-234-c-3	Ar 234 C-3	5	7.3	bomber	1xSC1000+2xSC500	1120	1xSC1000+2xSC500 (1120kg)
+germany-il-28	IL-28	5	8	bomber	4x500M-46	1300	4x500M-46 (1300kg)
+germany-g-91-r-3	G.91 R/3	6	9	fighter	2x559G1+2xAN-M57	117	2x559G1+2xAN-M57 (117kg)
+germany-alpha-jet-a	Alpha Jet A	6	9	assault	2xM116A2	0	2xM116A2
+germany-f-84f	F-84F	6	8.7	assault	1xBLU-1+1xMk 84	579	1xBLU-1+1xMk 84 (579kg) | 2xMk 84+1xMk 81 (1219kg)
+germany-mig-23bn	MiG-23BN	6	9.7	assault	4x500M-62	1363	4x500M-62 (1363kg)
+germany-hunter-f-58a	Hunter F.58A	6	9.7	fighter	2xFeBd	0	2xFeBd
+germany-hunter-f-58	Hunter F.58	6	9.7	fighter	2xFeBd	0	2xFeBd
+germany-alpha-jet-a-2	Alpha Jet A	6	9	assault	2xM116A2	0	2xM116A2
+germany-ffa-p-16	FFA P-16	6	9	fighter	2xFeBd	0	2xFeBd | 2xAN-M66A2 (1264kg)
+germany-f-104g	F-104G	7	10.7	fighter	2xBLU-1	0	2xBLU-1
+germany-f-4f	F-4F	7	10.7	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+germany-mig-21bis-sau	MiG-21bis-SAU	7	11	fighter	2xZB-500	0	2xZB-500
+germany-mig-23mla	MiG-23MLA	7	11.3	fighter	2xZB-500	0	2xZB-500
+germany-tornado-assta	Tornado ASSTA	7	11.7	assault	5xMk 83	1362	5xMk 83 (1362kg)
+germany-su-22um3k	Su-22UM3K	7	11	assault	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+germany-su-22m4	Su-22M4	7	11	assault	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+germany-f-5e	F-5E	7	12	fighter	1xMk 84+2xMk 83+1xM117	1330	1xMk 84+2xMk 83+1xM117 (1330kg)
+germany-mig-21-lazur	MiG-21 Lazur	7	11	fighter	2xZB-500	0	2xZB-500
+germany-tornado-ids	Tornado IDS	7	11.3	assault	5xMk 83	1362	5xMk 83 (1362kg)
+germany-su-22m4-wtd	Su-22M4 WTD	7	11	assault	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+germany-f-4f-early	F-4F Early	7	10.7	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+germany-mig-23mf	MiG-23MF	7	11	fighter	2xZB-500	0	2xZB-500
+germany-f-4f-kws-lv	F-4F KWS LV	8	13.3	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+germany-mig-29	MiG-29	8	12.3	fighter	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+germany-mig-29g	MiG-29G	8	13	fighter	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+germany-tornado-sle	Tornado SLE	8	12.3	assault	5xMk 83	1362	5xMk 83 (1362kg)
+germany-f-a-18c-late	F/A-18C Late	8	14	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+germany-f-a-18c	F/A-18C	8	12.7	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+germany-ef-2000	EF-2000	9	15.3	fighter	2xMk 84+1xGBU-62	1275	2xMk 84+1xGBU-62 (1275kg) | 10xPaveway IV (1176kg)
+germany-ef-2000-aesa	EF-2000 AESA	9	15.3	fighter	2xMk 84+1xGBU-62	1275	2xMk 84+1xGBU-62 (1275kg) | 10xPaveway IV (1176kg)
+ussr-po-2	Po-2	1	1	bomber	1xZAB-50	0	1xZAB-50
+ussr-bb-1	BB-1	1	1.7	assault	3x100-kg-fab-100sv-forged	108	3x100-kg-fab-100sv-forged (108kg)
+ussr-su-2-mv-5	Su-2 MV-5	1	2	assault	3x100-kg-fab-100sv-forged	108	3x100-kg-fab-100sv-forged (108kg)
+ussr-su-2-tts-1	Su-2 TTS-1	1	1.7	assault	3x100-kg-fab-100sv-forged	108	3x100-kg-fab-100sv-forged (108kg)
+ussr-su-2-m-82	Su-2 M-82	1	2.7	assault	4x100-kg-fab-100sv-forged	144	4x100-kg-fab-100sv-forged (144kg)
+ussr-pe-3-e	Pe-3 (e)	1	2	assault	1x100sv+2x250sv	281	1x100sv+2x250sv (281kg)
+ussr-pe-3	Pe-3	1	2.7	assault	1x100sv+2x250sv	281	1x100sv+2x250sv (281kg)
+ussr-yak-2-kabb	Yak-2 KABB	1	2.7	assault	4x100-kg-fab-100sv-forged	144	4x100-kg-fab-100sv-forged (144kg)
+ussr-sb-2m-100	SB 2M-100	1	1.7	bomber	3x100sv	108	3x100sv (108kg)
+ussr-sb-2m-103	SB 2M-103	1	2	bomber	1x500sv	325	1x500sv (325kg)
+ussr-yak-4	Yak-4	1	2.3	bomber	4x100-kg-fab-100sv-forged	144	4x100-kg-fab-100sv-forged (144kg)
+ussr-ar-2	Ar-2	1	2.7	bomber	1x500sv	325	1x500sv (325kg)
+ussr-sb-2m-103u	SB 2M-103U	1	2.3	bomber	1x500sv	325	1x500sv (325kg)
+ussr-sb-2m-105	SB 2M-105	1	2.7	bomber	1x500sv	325	1x500sv (325kg)
+ussr-pby-5a	PBY-5A	1	2	bomber	1xType A	508	1xType A (508kg)
+ussr-hampden-tb-i	Hampden TB I	1	2	bomber	1xG.P.1000(e)+1xG.P.500	212	1xG.P.1000(e)+1xG.P.500 (212kg)
+ussr-db-lk	DB-LK	1	2	bomber	4x50sv	105	4x50sv (105kg)
+ussr-mbr-2-m-34	MBR-2-M-34	1	1	bomber	4x50sv	105	4x50sv (105kg)
+ussr-po-2m	Po-2M	1	1	bomber	1xZAB-50	0	1xZAB-50
+ussr-tb-3m-17-32	TB-3M-17-32	1	1.3	bomber	1x500sv	325	1x500sv (325kg)
+ussr-il-2-1941	IL-2 (1941)	2	2.3	assault	1xZAB-50	0	1xZAB-50
+ussr-il-2-1942	IL-2 (1942)	2	2.7	assault	1xZAB-50	0	1xZAB-50
+ussr-il-2-37	IL-2-37	2	3.7	assault	1xZAB-50	0	1xZAB-50
+ussr-pe-3bis	Pe-3bis	2	3	assault	1x100sv+2x250sv	281	1x100sv+2x250sv (281kg)
+ussr-db-3b	DB-3B	2	2.7	bomber	1x500sv	325	1x500sv (325kg)
+ussr-il-4	IL-4	2	3	bomber	1x500sv	325	1x500sv (325kg)
+ussr-pe-2-1	Pe-2-1	2	3.3	bomber	4x100sv	144	4x100sv (144kg)
+ussr-pe-2-31	Pe-2-31	2	3.7	bomber	1x500sv+3x100sv	433	1x500sv+3x100sv (433kg)
+ussr-pe-2-83	Pe-2-83	2	4	bomber	1x500sv+3x100sv	433	1x500sv+3x100sv (433kg)
+ussr-p-40e-1	P-40E-1	2	2.3	fighter	1x500sv	325	1x500sv (325kg)
+ussr-il-2-m-82	IL-2 M-82	2	2.7	assault	1xZAB-50	0	1xZAB-50
+ussr-i-185-m-82	I-185 (M-82)	3	3.7	fighter	2xZAB-50	0	2xZAB-50
+ussr-i-185-m-71	I-185 (M-71)	3	4.3	fighter	2xZAB-50	0	2xZAB-50
+ussr-il-2m-1943	IL-2M (1943)	3	3.7	assault	2xZAB-50	0	2xZAB-50
+ussr-il-2m-type-3	IL-2M type 3	3	3.3	assault	1xZAB-50	0	1xZAB-50
+ussr-su-6-m-71f	Su-6 (M-71F)	3	5.3	assault	16xAO-25+2x50sv+10xM-8	118	16xAO-25+2x50sv+10xM-8 (118kg)
+ussr-yer-2-m-105	Yer-2 (M-105)	3	4	bomber	1xFAB-1000	485	1xFAB-1000 (485kg)
+ussr-yer-2-m-105r	Yer-2 (M-105R)	3	4	bomber	1xFAB-1000	485	1xFAB-1000 (485kg)
+ussr-pe-2-110	Pe-2-110	3	4.3	bomber	6x100M-43	300	6x100M-43 (300kg)
+ussr-pe-2-359	Pe-2-359	3	4.7	bomber	6x100M-43	300	6x100M-43 (300kg)
+ussr-pe-8	Pe-8	3	5.3	bomber	12x100-kg-fab-100sv-forged	432	12x100-kg-fab-100sv-forged (432kg)
+ussr-a-20g-30	A-20G-30	3	3.7	bomber	8x50sv	211	8x50sv (211kg)
+ussr-p-47d-27	P-47D-27	3	3.7	fighter	2x500sv	650	2x500sv (650kg)
+ussr-b-25j-30	B-25J-30	3	4.3	bomber	1x500sv+2x250tsk	549	1x500sv+2x250tsk (549kg)
+ussr-il-2m-avenger	IL-2M Avenger	3	3.3	assault	1xZAB-50	0	1xZAB-50
+ussr-pe-2-205	Pe-2-205	3	3.7	bomber	6x100M-43	300	6x100M-43 (300kg)
+ussr-il-8-1944	IL-8 (1944)	3	3.7	assault	6x100M-43	300	6x100M-43 (300kg)
+ussr-tis-ma	TIS MA	3	3.7	assault	2x500sv	650	2x500sv (650kg)
+ussr-tu-2	Tu-2	3	4.7	bomber	1xFAB-1000	485	1xFAB-1000 (485kg)
+ussr-su-6-am-42	Su-6 (AM-42)	4	5	assault	16xAO-25+2x50sv+10xM-8	118	16xAO-25+2x50sv+10xM-8 (118kg)
+ussr-yer-2-ach-30-e	Yer-2 ACh-30(e)	4	5.3	bomber	2xFAB-1000	970	2xFAB-1000 (970kg)
+ussr-yer-2-ach-30-l	Yer-2 ACh-30(l)	4	5.7	bomber	2xFAB-1000	970	2xFAB-1000 (970kg)
+ussr-tu-2s-7	Tu-2S (7)	4	5.7	bomber	1x1000M-43+1x250M-43	797	1x1000M-43+1x250M-43 (797kg) | 1x1000M-43+1x500M-43 (920kg)
+ussr-tu-2s-1	Tu-2S (1)	4	6	bomber	1x1000M-43+1x250M-43	797	1x1000M-43+1x250M-43 (797kg) | 1x1000M-43+1x500M-43 (920kg)
+ussr-tu-2s-8	Tu-2S (8)	4	6	bomber	1x1000M-43+1x250M-43	797	1x1000M-43+1x250M-43 (797kg) | 2x1000M-43 (1353kg)
+ussr-su-6	Su-6	4	4.3	assault	2x50sv+16xAO-25	112	2x50sv+16xAO-25 (112kg)
+ussr-be-6	Be-6	4	5.3	bomber	3x500M-46	975	3x500M-46 (975kg)
+ussr-su-8	Su-8	4	4.7	assault	2x500sv	650	2x500sv (650kg)
+ussr-tu-1	Tu-1	4	5.7	assault	2x1000M-44	793	2x1000M-44 (793kg)
+ussr-il-28	IL-28	5	8	bomber	4x500M-46	1300	4x500M-46 (1300kg)
+ussr-il-28sh	IL-28Sh	5	8	bomber	12x100M-43+2x250M-46	844	12x100M-43+2x250M-46 (844kg) | 4x500M-46 (1300kg)
+ussr-tu-4	Tu-4	5	7.7	bomber	4x500M-46	1300	4x500M-46 (1300kg) | 2xFAB-1500 (1350kg) | 4x1000M-44 (1586kg)
+ussr-tu-14t	Tu-14T	5	8	bomber	4x500M-46	1300	4x500M-46 (1300kg)
+ussr-yak-38m	Yak-38M	6	9.3	assault	2xZB-500	0	2xZB-500
+ussr-mig-21f-13	MiG-21F-13	6	9.7	fighter	2xZB-360	0	2xZB-360
+ussr-su-7b	Su-7B	6	9.7	assault	2xZB-360	0	2xZB-360
+ussr-su-7bkl	Su-7BKL	6	10	assault	2xZB-360	0	2xZB-360
+ussr-su-15tm	Su-15TM	6	9.7	fighter	2xZB-500	0	2xZB-500
+ussr-yak-130	Yak-130	6	10.3	assault	2xZB-500	0	2xZB-500
+ussr-su-25	Su-25	6	10.7	assault	2xZB-500	0	2xZB-500
+ussr-yak-28b	Yak-28B	6	9	bomber	1x3000M-54	2219	1x3000M-54 (2219kg)
+ussr-yak-38	Yak-38	6	9.3	assault	2xZB-500	0	2xZB-500
+ussr-mig-21s-r-13	MiG-21S (R-13)	6	10	fighter	2xZB-500	0	2xZB-500
+ussr-tu-95m	Tu-95M	6	8.3	bomber	1x3000M-54	2219	1x3000M-54 (2219kg) | 2x1500-kg-fab-1500m-54 (1350kg) | 4x500M-46 (1300kg)
+ussr-j-22m1a	J-22M1A	6	11.3	assault	2xPLAB-350	0	2xPLAB-350
+ussr-mig-21pfm	MiG-21PFM	6	10	fighter	2xZB-360	0	2xZB-360
+ussr-su-7bmk	Su-7BMK	6	9.7	assault	2xZB-360	0	2xZB-360
+ussr-su-25k	Su-25K	6	10.7	assault	2xZB-500	0	2xZB-500
+ussr-mig-21smt	MiG-21SMT	7	10.7	fighter	2xZB-500	0	2xZB-500
+ussr-mig-21bis	MiG-21bis	7	11	fighter	2xZB-500	0	2xZB-500
+ussr-mig-23m	MiG-23M	7	11	fighter	2xZB-500	0	2xZB-500
+ussr-mig-23mld	MiG-23MLD	7	11.7	fighter	2xZB-500	0	2xZB-500
+ussr-su-17m2	Su-17M2	7	10	assault	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-su-17m4	Su-17M4	7	11	assault	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-su-25t	Su-25T	7	11.7	assault	2xZB-500	0	2xZB-500
+ussr-mig-27m	MiG-27M	7	11.7	fighter	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+ussr-mig-27k	MiG-27K	7	11.7	fighter	2xZB-500	0	2xZB-500 | 4x500M-62 (1363kg)
+ussr-su-24m	Su-24M	7	11.3	assault	2xZB-500	0	2xZB-500
+ussr-su-22m3	Su-22M3	7	11	assault	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-mig-23ml	MiG-23ML	7	11.3	fighter	2xZB-500	0	2xZB-500
+ussr-su-25bm	Su-25BM	7	11.7	assault	2xZB-500	0	2xZB-500
+ussr-su-39	Su-39	7	13	assault	2xZB-500	0	2xZB-500
+ussr-yak-141	Yak-141	8	13.3	fighter	2xZB-500	0	2xZB-500
+ussr-mig-29kr	MiG-29KR	8	14	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-mig-29-9-12	MiG-29 (9-12)	8	12.3	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-mig-29-9-13	MiG-29 (9-13)	8	13	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-mig-29smt	MiG-29SMT	8	13.7	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-su-27	Su-27	8	13.3	fighter	2xZB-500	0	2xZB-500
+ussr-su-27sm	Su-27SM	8	14	fighter	2xZB-500	0	2xZB-500
+ussr-su-25sm3	Su-25SM3	8	12.7	assault	2xZB-500	0	2xZB-500
+ussr-su-34	Su-34	8	14	assault	1xUPAB-3000	2219	1xUPAB-3000 (2219kg)
+ussr-su-33	Su-33	8	13.3	fighter	2xZB-500	0	2xZB-500
+ussr-su-30mk2	Su-30MK2	8	13.7	fighter	2xK-1500	1408	2xK-1500 (1408kg)
+ussr-mig-29m	MiG-29M	8	14	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+ussr-mig-35	MiG-35	9	14.3	fighter	2xK-1500	1408	2xK-1500 (1408kg) | 3xGrom-2 (1248kg)
+ussr-su-30sm	Su-30SM	9	15.3	fighter	2xUPAB-1500	1408	2xUPAB-1500 (1408kg) | 3xGrom-2 (1248kg)
+ussr-su-30sm2	Su-30SM2	9	15.3	fighter	2xUPAB-1500	1408	2xUPAB-1500 (1408kg) | 3xGrom-2 (1248kg)
+britain-chesapeake-i	Chesapeake I	1	1.3	bomber	2xAN-M64 500 lb	239	2xAN-M64 500 lb (239kg)
+britain-h-p-12	H.P.12	1	1	bomber	3xH.E.230	136	3xH.E.230 (136kg)
+britain-blenheim-iv	Blenheim IV	1	1.7	bomber	4xG.P.250	114	4xG.P.250 (114kg)
+britain-beaufort-viii	Beaufort VIII	1	2	bomber	4xG.P.250	114	4xG.P.250 (114kg)
+britain-swordfish-i	Swordfish I	1	1	bomber	4xG.P.250	114	4xG.P.250 (114kg)
+britain-hampden-i	Hampden I	1	1.7	bomber	2xG.P.1000(e)	302	2xG.P.1000(e) (302kg)
+britain-hampden-tb-i	Hampden TB I	1	1.7	bomber	1xG.P.1000(e)+1xG.P.500	212	1xG.P.1000(e)+1xG.P.500 (212kg)
+britain-swordfish-ii	Swordfish II	1	1	bomber	4xG.P.250	114	4xG.P.250 (114kg)
+britain-wirraway	Wirraway	1	1.3	assault	2xG.P.500+1xG.P.250	150	2xG.P.500+1xG.P.250 (150kg)
+britain-catalina-iiia	Catalina IIIa	1	2	bomber	1xType A	508	1xType A (508kg)
+britain-beaufighter-x	Beaufighter X	2	3.7	assault	2x1000 lb M.C. Mk.II	583	2x1000 lb M.C. Mk.II (583kg)
+britain-beaufighter-21	Beaufighter 21	2	4	assault	2x1000 lb M.C. Mk.II	583	2x1000 lb M.C. Mk.II (583kg)
+britain-sunderland-iiia	Sunderland IIIa	2	1.7	bomber	4xG.P.250	114	4xG.P.250 (114kg)
+britain-sunderland-v	Sunderland V	2	2.3	bomber	5xG.P.250	143	5xG.P.250 (143kg)
+britain-wellington-ic	Wellington Ic	2	2.7	bomber	5xG.P.250	143	5xG.P.250 (143kg)
+britain-wellington-ic-l	Wellington Ic/L	2	3	bomber	5xG.P.250	143	5xG.P.250 (143kg)
+britain-wellington-iii	Wellington III	2	4	bomber	8xG.P.250	229	8xG.P.250 (229kg)
+britain-wellington-x	Wellington X	2	4	bomber	8xG.P.250	229	8xG.P.250 (229kg)
+britain-avenger-ii	Avenger II	2	2	bomber	2xAN-M64A1	326	2xAN-M64A1 (326kg)
+britain-hudson-v	Hudson V	2	2	bomber	2xAN-M57+1xAN-M30A1	142	2xAN-M57+1xAN-M30A1 (142kg)
+britain-firecrest	Firecrest	2	3.3	assault	2xG.P.500+1xRP-3	128	2xG.P.500+1xRP-3 (128kg)
+britain-corsair-f-ii	Corsair F II	2	3.3	fighter	1xG.P.1000(e)	151	1xG.P.1000(e) (151kg)
+britain-havoc-i	Havoc I	2	2.3	bomber		0	
+britain-boston-i	Boston I	2	2.3	bomber	4xG.P.500	242	4xG.P.500 (242kg)
+britain-db-7	DB-7	2	2.3	bomber	2xAN-M64A1	326	2xAN-M64A1 (326kg)
+britain-typhoon-ib-l	Typhoon Ib/L	3	5	fighter	2xM.C.1000	583	2xM.C.1000 (583kg)
+britain-firefly-f-i	Firefly F I	3	4	assault	2xM.C.1000	583	2xM.C.1000 (583kg)
+britain-firefly-fr-v	Firefly FR V	3	4	assault	2xM.C.1000	583	2xM.C.1000 (583kg)
+britain-brigand-b-1	Brigand B 1	3	4.3	bomber	2xG.P.1000(e)+1xG.P.500	363	2xG.P.1000(e)+1xG.P.500 (363kg)
+britain-halifax-b-iiia	Halifax B IIIa	3	4.3	bomber	2xM.C.1000	583	2xM.C.1000 (583kg)
+britain-stirling-b-i	Stirling B I	3	5	bomber	9xG.P.500	545	9xG.P.500 (545kg)
+britain-stirling-b-iii	Stirling B III	3	5.3	bomber	9xG.P.500	545	9xG.P.500 (545kg)
+britain-mosquito-b-xvi	Mosquito B XVI	3	3.7	bomber	6xG.P.500	363	6xG.P.500 (363kg)
+britain-hellcat-ii	Hellcat II	3	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+britain-thunderbolt-1	Thunderbolt 1	3	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+britain-typhoon-ib	Typhoon Ib	3	4	fighter	2xM.C.1000	583	2xM.C.1000 (583kg)
+britain-lancaster-i	Lancaster I	4	5.7	bomber	3x1000 lb M.C. Mk.II	874	3x1000 lb M.C. Mk.II (874kg)
+britain-lancaster-iii	Lancaster III	4	6	bomber	3x1000 lb M.C. Mk.II	874	3x1000 lb M.C. Mk.II (874kg)
+britain-lincoln-b-ii	Lincoln B II	4	6.3	bomber	3xM.C.1000	874	3xM.C.1000 (874kg)
+britain-shackleton	Shackleton	4	6.3	bomber	3xM.C.1000	874	3xM.C.1000 (874kg)
+britain-strikemaster	Strikemaster	4	6.3	assault	2xMk 77	0	2xMk 77
+britain-wyvern-s4	Wyvern S4	4	5.3	assault	3xM.C.1000	874	3xM.C.1000 (874kg)
+britain-washington	Washington	5	7	bomber	8xAN-M64A1	1302	8xAN-M64A1 (1302kg) | 4xAN-M65A1 (1274kg) | 2xAN-M66A2 (1264kg)
+britain-canberra-b-2	Canberra B 2	5	7.7	bomber	9xH.E.500	1238	9xH.E.500 (1238kg)
+britain-canberra-b-i-6	Canberra B (I) 6	5	8	bomber	5xM.C.1000	1457	5xM.C.1000 (1457kg)
+britain-jaguar-gr-1	Jaguar GR.1	6	10	assault	4x1000-lb-h-e-m-c-mk-13+1xMk.M2 540 lb	1336	4x1000-lb-h-e-m-c-mk-13+1xMk.M2 540 lb (1336kg)
+britain-harrier-gr-3	Harrier GR.3	6	9.3	assault	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-buccaneer-2	Buccaneer 2	6	9.3	assault	4xL.D.1000	1292	4xL.D.1000 (1292kg)
+britain-harrier-gr-1	Harrier GR.1	6	9.7	assault	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-buccaneer-1	Buccaneer 1	6	9	assault	4xL.D.1000	1292	4xL.D.1000 (1292kg)
+britain-phantom-fgr-2	Phantom FGR.2	7	11.3	fighter	4xL.D.1000	1292	4xL.D.1000 (1292kg)
+britain-sea-harrier-frs	Sea Harrier FRS	7	10.7	assault	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-phantom-fg-1	Phantom FG.1	7	11.3	fighter	4xL.D.1000	1292	4xL.D.1000 (1292kg)
+britain-jaguar-gr-1a	Jaguar GR.1A	7	10.7	assault	6xMk.M2 540 lb+2x1000-lb-h-e-m-c-mk-13	1495	6xMk.M2 540 lb+2x1000-lb-h-e-m-c-mk-13 (1495kg)
+britain-hawk-200	Hawk 200	7	10.7	assault	5xMk 83	1362	5xMk 83 (1362kg)
+britain-hawk-200-rda	Hawk 200 RDA	7	11.3	assault	5xMk 83	1362	5xMk 83 (1362kg)
+britain-buccaneer-2b	Buccaneer 2B	7	10.3	assault	4xL.D.1000	1292	4xL.D.1000 (1292kg)
+britain-f-111c	F-111C	7	11.3	assault	2xMk 84	1157	2xMk 84 (1157kg) | 10xMk 82 (1176kg)
+britain-tornado-gr-1	Tornado GR.1	7	11.7	assault	5xMk 83	1362	5xMk 83 (1362kg)
+britain-sea-harrier-frs-2	Sea Harrier FRS	7	11.3	assault	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-f-4j-uk	F-4J (UK)	7	12	fighter	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-jaguar-is	Jaguar IS	7	11.3	assault	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-harrier-t-10	Harrier T.10	7	11.3	assault	2xGBU-24+1xGBU-12	1275	2xGBU-24+1xGBU-12 (1275kg)
+britain-jas39c	JAS39C	8	13.7	fighter	2xGBU-64+1xGBU-62 JDAM-ER	1275	2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+britain-f-a-18a	F/A-18A	8	12.3	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+britain-af-a-18a-late	AF/A-18A Late	8	14	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+britain-harrier-gr-7	Harrier GR.7	8	12.3	assault	5x1000-lb-h-e-m-c-mk-13	1482	5x1000-lb-h-e-m-c-mk-13 (1482kg)
+britain-tornado-gr-4	Tornado GR.4	8	12.3	assault	5xMk 83	1362	5xMk 83 (1362kg) | 3xPGM 2000 (1517kg)
+britain-mig-21-bison	MiG-21 Bison	8	12.3	fighter	2xZB-500	0	2xZB-500
+britain-cf-188a	CF-188A	8	12.7	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+britain-typhoon-fgr-4	Typhoon FGR.4	9	15.3	fighter	2xMk 84+1xGBU-62	1275	2xMk 84+1xGBU-62 (1275kg) | 10xPaveway IV (1176kg)
+britain-typhoon-aesa	Typhoon AESA	9	15.3	fighter	2xMk 84+1xGBU-62	1275	2xMk 84+1xGBU-62 (1275kg) | 10xPaveway IV (1176kg)
+britain-f-a-18f	F/A-18F	9	15.3	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+japan-ki-45-tei	Ki-45 tei	1	2.3	fighter	2xArmy 250	236	2xArmy 250 (236kg)
+japan-b5n2	B5N2	1	1.7	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+japan-d3a1	D3A1	1	1.3	bomber	1xNavy 250-25+2xNavy 60	174	1xNavy 250-25+2xNavy 60 (174kg)
+japan-b6n1-mod-11	B6N1 Mod. 11	1	2	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+japan-ki-32	Ki-32	1	1.3	bomber	4xArmy 50	103	4xArmy 50 (103kg)
+japan-ki-21-ia	Ki-21-Ia	1	1.7	bomber	4xArmy 50	103	4xArmy 50 (103kg)
+japan-h6k4	H6K4	1	2.3	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+japan-b6n2-mod-12	B6N2 Mod. 12	2	2.3	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+japan-b6n2a-mod-12	B6N2a Mod. 12	2	2.3	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+japan-d4y1	D4Y1	2	2.3	bomber	1xNavy 500	243	1xNavy 500 (243kg)
+japan-d4y3-ko	D4Y3 Ko	2	3	bomber	3xNavy 250-25	366	3xNavy 250-25 (366kg)
+japan-g4m1	G4M1	2	3	bomber	5xNavy 60	130	5xNavy 60 (130kg)
+japan-h8k2	H8K2	2	3.7	bomber	4xNavy 250-98	425	4xNavy 250-98 (425kg)
+japan-ki-49-i	Ki-49-I	2	3.7	bomber	9xArmy 50	233	9xArmy 50 (233kg)
+japan-ki-49-iia	Ki-49-IIa	2	3.7	bomber	9xArmy 50	233	9xArmy 50 (233kg)
+japan-me-210-v22	Me 210 V22	2	2.7	assault	5xSC50	125	5xSC50 (125kg)
+japan-h8k3	H8K3	2	4	bomber	4xNavy 250-98	425	4xNavy 250-98 (425kg)
+japan-ki-48-ii-otsu	Ki-48-II otsu	2	2.3	bomber	5xArmy 50	129	5xArmy 50 (129kg)
+japan-ki-21-i-hei	Ki-21-I hei	2	1.7	bomber	4xArmy 50	103	4xArmy 50 (103kg)
+japan-firefly-f-i	Firefly F I	3	4	assault	2xM.C.1000	583	2xM.C.1000 (583kg)
+japan-p1y1-mod-11	P1Y1 mod.11	3	4	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+japan-b7a2	B7A2	3	4	bomber	9xNavy 60	234	9xNavy 60 (234kg)
+japan-ki-49-iib	Ki-49-IIb	3	4	bomber	6xArmy 100	367	6xArmy 100 (367kg)
+japan-ki-49-iib-l	Ki-49-IIb/L	3	4	bomber	6xArmy 100	367	6xArmy 100 (367kg)
+japan-g5n1	G5N1	3	5.3	bomber	6xNavy 250-25	733	6xNavy 250-25 (733kg)
+japan-ki-67-i-ko	Ki-67-I Ko	3	4.7	bomber	9xArmy 50	233	9xArmy 50 (233kg)
+japan-ki-67-i-otsu	Ki-67-I otsu	3	5	bomber	13xArmy 50	336	13xArmy 50 (336kg)
+japan-sb2c-5	SB2C-5	3	4	bomber	1xAN-M66A2	632	1xAN-M66A2 (632kg)
+japan-b7a2-homare	B7A2 (Homare)	3	4	bomber	9xNavy 60	234	9xNavy 60 (234kg)
+japan-b-26b	B-26B	3	4.3	assault	4xO-250+2xHVAR	385	4xO-250+2xHVAR (385kg)
+japan-g8n1	G8N1	4	6.3	bomber	8xNavy 250-25	977	8xNavy 250-25 (977kg)
+japan-b-17e	B-17E	4	5.7	bomber	5xAN-M64A1	814	5xAN-M64A1 (814kg) | 3xAN-M65A1 (955kg)
+japan-f-84g-21-re	F-84G-21-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+japan-f-1	F-1	6	10.3	fighter	10xMk 82	1176	10xMk 82 (1176kg)
+japan-alpha-jet-a	Alpha Jet A	6	9	assault	2xM116A2	0	2xM116A2
+japan-alpha-jet-th	Alpha Jet TH	6	10.7	assault	2xM116A2	0	2xM116A2
+japan-a-4ptm	A-4PTM	6	9.7	assault	3xmk-77-mod-4	0	3xmk-77-mod-4
+japan-av-8s	AV-8S	6	9.7	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg)
+japan-f-4ej	F-4EJ	7	10.7	fighter	10xMk 82	1176	10xMk 82 (1176kg)
+japan-a-7e	A-7E	7	10.3	assault	3xMk 77	0	3xMk 77
+japan-av-8s-late	AV-8S Late	7	11.3	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg)
+japan-f-5a	F-5A	7	10.7	fighter	2xBLU-1	0	2xBLU-1 | 1xMk 84+2xMk 83+1xM117 (1330kg)
+japan-f-5t-scu	F-5T SCU	7	11.7	fighter	2xBLU-1	0	2xBLU-1 | 1xMk 84+2xMk 83+2xMk 82 (1359kg)
+japan-f-5e-fcu	F-5E FCU	7	11.7	fighter	2xBLU-1	0	2xBLU-1
+japan-hawk-209	Hawk 209	7	10.7	assault	5xMk 83	1362	5xMk 83 (1362kg)
+japan-f-4ej-adtw	F-4EJ ADTW	7	10.7	fighter	10xMk 82	1176	10xMk 82 (1176kg)
+japan-f-4ej-kai	F-4EJ Kai	8	12.3	fighter	10xMk 82	1176	10xMk 82 (1176kg)
+japan-f-15j	F-15J	8	12.7	fighter	2xBLU-27	0	2xBLU-27 | 10xMk 82 (1176kg)
+japan-f-15j-m	F-15J(M)	8	14	fighter	2xBLU-27	0	2xBLU-27 | 10xMk 82 (1176kg)
+japan-f-16aj	F-16AJ	8	12.7	fighter	1xMk 84+6xMk 82	1284	1xMk 84+6xMk 82 (1284kg) | 10xMk 82 (1176kg)
+japan-f-2a	F-2A	8	14	fighter	1xGBU-64+6xGCS-1-1	1284	1xGBU-64+6xGCS-1-1 (1284kg)
+japan-f-5th-tcu	F-5TH TCU	8	13	fighter	2xBLU-1	0	2xBLU-1
+japan-f-16a-ocu	F-16A OCU	8	13.7	fighter	1xMk 84+6xMk 82	1284	1xMk 84+6xMk 82 (1284kg)
+japan-jas39c	JAS39C	8	13.7	fighter	2xGBU-64+1xGBU-62 JDAM-ER	1275	2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+japan-mig-29n	MiG-29N	8	13.7	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+japan-f-a-18d-late	F/A-18D Late	8	14	fighter	3xmk-77-mod-4	0	3xmk-77-mod-4
+japan-f-2a-adtw	F-2A ADTW	8	14	fighter	1xGBU-64+6xMk 82	1284	1xGBU-64+6xMk 82 (1284kg)
+japan-su-30mkm	Su-30MKM	9	15.3	fighter	2x1500-kg-upab-1500b-e	1408	2x1500-kg-upab-1500b-e (1408kg) | 3xgrom-e2 (1248kg)
+china-hs-123-a-1	Hs 123 A-1	1	1.3	bomber	4xSC50	100	4xSC50 (100kg)
+china-martin-139-wc	Martin 139 WC	1	1.7	bomber	3x100 No.1	150	3x100 No.1 (150kg)
+china-hawk-iii	Hawk III	1	1.3	fighter	4xAN-M30A1	98	4xAN-M30A1 (98kg)
+china-a-29	A-29	2	2	bomber	2xAN-M57+1xAN-M30A1	142	2xAN-M57+1xAN-M30A1 (142kg)
+china-db-3a	DB-3A	2	2.7	bomber	1xFAB-1000	485	1xFAB-1000 (485kg)
+china-sb-2m-103u	SB 2M-103U	2	2.3	bomber	1x500sv	325	1x500sv (325kg)
+china-p1y1-mod-11	P1Y1 mod.11	2	4	bomber	1xNavy 800	420	1xNavy 800 (420kg)
+china-p-47d-23-ra	P-47D-23-RA	3	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+china-p-47d-30	P-47D-30	3	3.7	fighter	2xAN-M65A1+1xAN-M64A1	800	2xAN-M65A1+1xAN-M64A1 (800kg)
+china-p-51d-20	P-51D-20	3	5	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+china-p-51k	P-51K	3	5.3	fighter	2xAN-M65A1+6xHVAR	658	2xAN-M65A1+6xHVAR (658kg)
+china-b-25j-30	B-25J-30	3	4.3	bomber	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+china-f-47n-25-re	F-47N-25-RE	3	4.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+china-pb4y-2	PB4Y-2	4	5.7	bomber	2xType A	1016	2xType A (1016kg)
+china-tu-2s-1	Tu-2S (1)	4	6	bomber	1x1000M-43+2x250-2	870	1x1000M-43+2x250-2 (870kg) | 1x1000M-43+1x500M-43 (920kg)
+china-qing-6	Qing-6	4	5.3	bomber	1x1500-2+1x500-2	859	1x1500-2+1x500-2 (859kg) | 1x250-INC+2x250-2 (194kg) | 7x250-2 (679kg)
+china-f-84g-21-re	F-84G-21-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+china-tu-4	Tu-4	5	7.7	bomber	2x1500-2	1316	2x1500-2 (1316kg)
+china-h-5	H-5	5	8	bomber	3x250-INC	0	3x250-INC
+china-f-84g-31-re	F-84G-31-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+china-f-100a	F-100A	6	9.7	fighter	2xM116A2	0	2xM116A2
+china-q-5-early	Q-5 early	6	9.3	assault	2x250-INC+1x250-2	97	2x250-INC+1x250-2 (97kg)
+china-q-5a	Q-5A	6	10.3	assault	2x250-INC+4xType 130-1	37	2x250-INC+4xType 130-1 (37kg)
+china-f-100f	F-100F	6	9.7	fighter	2xBLU-27	0	2xBLU-27
+china-q-5d	Q-5D	6	10.3	assault	2x250-INC	0	2x250-INC
+china-f-104g	F-104G	7	10.3	fighter	2xBLU-1	0	2xBLU-1
+china-f-5a	F-5A	7	10.7	fighter	1xMk 84+2xMk 83+1xM117	1330	1xMk 84+2xMk 83+1xM117 (1330kg)
+china-f-5e	F-5E	7	11.3	fighter	1xMk 84+2xMk 83+1xM117	1330	1xMk 84+2xMk 83+1xM117 (1330kg)
+china-j-8b	J-8B	7	11.7	fighter	2x500-4+6x250-4	1198	2x500-4+6x250-4 (1198kg)
+china-q-5l	Q-5L	7	10.7	assault	2x250-INC	0	2x250-INC
+china-jh-7	JH-7	7	11.3	assault	4x500-4	1300	4x500-4 (1300kg)
+china-a-5c	A-5C	7	11	assault	2x250-INC	0	2x250-INC
+china-j-7d	J-7D	7	11	fighter	2x250-INC	0	2x250-INC
+china-f-16a-mlu	F-16A MLU	8	13.7	fighter	2xMk 84+1xMk 82	1275	2xMk 84+1xMk 82 (1275kg)
+china-j-8f	J-8F	8	13	fighter	2x500-4+6x250-4	1198	2x500-4+6x250-4 (1198kg)
+china-j-10a	J-10A	8	14	fighter	3x500-4+4x250-4	1341	3x500-4+4x250-4 (1341kg)
+china-jh-7a	JH-7A	8	12.3	assault	4x500-4	1300	4x500-4 (1300kg)
+china-jh-7a2	JH-7A2	8	13	assault	4x500-4	1300	4x500-4 (1300kg)
+china-j-11	J-11	8	13.3	fighter	2xZB-500	0	2xZB-500
+china-j-11a	J-11A	8	13.7	fighter	2xZB-500	0	2xZB-500
+china-j-11b	J-11B	8	14	fighter	4x500-4	1300	4x500-4 (1300kg)
+china-jh-7a-prot	JH-7A Prot.	8	12.3	assault	4x500-4	1300	4x500-4 (1300kg)
+china-jf-17	JF-17	8	13.3	assault	2xMk 84+1xMk 82	1275	2xMk 84+1xMk 82 (1275kg)
+china-su-30mkk	Su-30MKK	8	13.7	fighter	2x1500-kg-fab-1500m-54	1350	2x1500-kg-fab-1500m-54 (1350kg)
+china-f-16v	F-16V	9	14.3	fighter	2xBLU-27	0	2xBLU-27
+china-j-10c	J-10C	9	15.3	fighter	2xGB1000+1xGB3	1193	2xGB1000+1xGB3 (1193kg)
+china-j-16	J-16	9	15.3	fighter	2xGB1000+1x500-4	1400	2xGB1000+1x500-4 (1400kg) | 2xGB1000+1xGB3 (1193kg)
+china-j-15t	J-15T	9	15.3	fighter	3x500-4+3xGB3	1328	3x500-4+3xGB3 (1328kg) | 2xGB1000+1xGB3 (1193kg)
+italy-ba-65-k-14-l	Ba.65 (K.14) L	1	1.3	assault	4xSAP 100	109	4xSAP 100 (109kg)
+italy-ju-87-r-2	Ju 87 R-2	1	1.3	bomber	1xGP 500	216	1xGP 500 (216kg)
+italy-s-81	S.81	1	1.3	bomber	4xGP 50	100	4xGP 50 (100kg)
+italy-b-r-20dr	B.R.20DR	1	1.7	bomber	3xGP 100	152	3xGP 100 (152kg)
+italy-b-r-20m-m1	B.R.20M M1	1	1.7	bomber	3xGP 100	152	3xGP 100 (152kg)
+italy-s-m-79-serie-1	S.M.79 serie 1	1	2	bomber	3xGP 100	152	3xGP 100 (152kg)
+italy-s-m-79-serie-8	S.M.79 serie 8	1	2.3	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-ba-65-a-80	Ba.65 A.80	1	1.3	assault	4xSAP 100	109	4xSAP 100 (109kg)
+italy-re-2002-early	Re.2002 Early	2	2.3	fighter	2xGP 50+1xGP 500	266	2xGP 50+1xGP 500 (266kg)
+italy-ju-87-d-3	Ju 87 D-3	2	2.3	bomber	2xGP 100+1xGP 500	317	2xGP 100+1xGP 500 (317kg)
+italy-sm-91	SM.91	2	4	assault	6xGP 100	304	6xGP 100 (304kg)
+italy-s-m-79-as	S.M.79 AS	2	2.3	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-s-m-79-bis	S.M.79 bis	2	2.3	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-s-m-79-b	S.M.79 B	2	2.3	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-z-1007-bis-3	Z.1007 bis 3	2	2.7	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-z-1007-bis-5	Z.1007 bis 5	2	3	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-ro-57	Ro.57	2	2.7	assault	2xAP 160+1xGP 250	246	2xAP 160+1xGP 250 (246kg)
+italy-sm-92	SM.92	3	4.3	assault	6xGP 100	304	6xGP 100 (304kg)
+italy-p-47d-30	P-47D-30	3	3.7	fighter	2xAN-M65A1+1xAN-M64A1	800	2xAN-M65A1+1xAN-M64A1 (800kg)
+italy-p-108b-serie-1	P.108B serie 1	3	3.3	bomber	4xGP 100	202	4xGP 100 (202kg)
+italy-p-108b-serie-2	P.108B serie 2	3	3.7	bomber	6xGP 100	304	6xGP 100 (304kg)
+italy-me-210-ca-1	Me 210 Ca-1	3	3	assault	5xSC50	125	5xSC50 (125kg)
+italy-bf-110-g-4	Bf 110 G-4	3	3.7	assault	1xSC1000	600	1xSC1000 (600kg)
+italy-bf-109-f-4	Bf 109 F-4	3	4	fighter	1xFC250	0	1xFC250
+italy-tu-2s-8	Tu-2S (8)	4	6	bomber	1x1000M-43+1x250M-43	797	1x1000M-43+1x250M-43 (797kg) | 2x1000M-43 (1353kg)
+italy-fw-190-f-8	Fw 190 F-8	4	4.3	assault	1xSC1000+3xSC50	675	1xSC1000+3xSC50 (675kg)
+italy-bf-109-g-2	Bf 109 G-2	4	4.3	fighter	1xFC250	0	1xFC250
+italy-mb-326k	MB-326K	5	7	assault	2x559G1+1xMk 81	61	2x559G1+1xMk 81 (61kg)
+italy-f-84g-21-re	F-84G-21-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+italy-il-28	IL-28	5	8	bomber	4x500M-46	1300	4x500M-46 (1300kg)
+italy-mb-326b	MB-326B	5	6.3	assault	2x559G1+1xMk 81	61	2x559G1+1xMk 81 (61kg)
+italy-f-104g	F-104G	6	10.7	fighter	2xBLU-1	0	2xBLU-1
+italy-g-91-y	G.91 Y	6	9.3	fighter	2x559G1+1xMk 82	118	2x559G1+1xMk 82 (118kg)
+italy-g-91-ys	G.91 YS	6	9.7	fighter	2x559G1+1xMk 82	118	2x559G1+1xMk 82 (118kg)
+italy-f-84f	F-84F	6	8.7	assault	1xBLU-1+1xMk 84	579	1xBLU-1+1xMk 84 (579kg) | 2xMk 84+1xMk 81 (1219kg)
+italy-iar-93b	IAR-93B	6	9	assault	3xBA 500+4xBA 100	1127	3xBA 500+4xBA 100 (1127kg)
+italy-f-104s	F-104S	7	10.7	fighter	2xBLU-1	0	2xBLU-1
+italy-f-104s-asa	F-104S.ASA	7	11.7	fighter	2xBLU-1	0	2xBLU-1 | 1xMk 84+2xMk 83+1xM117 (1330kg)
+italy-amx	AMX	7	10.7	assault	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+italy-tornado-ids	Tornado IDS	7	11.3	assault	5xMk 83	1362	5xMk 83 (1362kg)
+italy-tornado-ids-95	Tornado IDS'95	7	11.7	assault	5xMk 83	1362	5xMk 83 (1362kg)
+italy-tornado-mlu	Tornado MLU	7	11.7	assault	5xMk 83	1362	5xMk 83 (1362kg)
+italy-su-22m3	Su-22M3	7	11	assault	4x500M-62	1363	4x500M-62 (1363kg)
+italy-mig-21bis-sau	MiG-21bis-SAU	7	11	fighter	2xZB-500	0	2xZB-500
+italy-mig-23mf	MiG-23MF	7	11	fighter	2xZB-500	0	2xZB-500
+italy-amx-a-1a	AMX A-1A	7	11	assault	2xBINC 300	0	2xBINC 300 | 3xBAFG 920 (1653kg) | 6xBAFG 460 (1429kg)
+italy-f-104s-taf	F-104S TAF	7	10.7	fighter	2xBLU-1	0	2xBLU-1
+italy-av-8b-plus	AV-8B Plus	8	13	assault	2xmk-77-mod-4+1xMk 81	61	2xmk-77-mod-4+1xMk 81 (61kg) | 2xmk-77-mod-4+1xJSOW (118kg) | 2xmk-77-mod-4+2xAGM-65G (89kg)
+italy-mig-29	MiG-29	8	12.3	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+italy-jas39ebs	JAS39EBS	8	13.7	fighter	2xGBU-64+1xGBU-62 JDAM-ER	1275	2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+italy-mig-29-sniper	MiG-29 Sniper	8	12.7	fighter	4x500M-62	1363	4x500M-62 (1363kg)
+italy-f-2000a	F-2000A	9	15.3	fighter	2xMk 84+1xGBU-62	1275	2xMk 84+1xGBU-62 (1275kg) | 10xPaveway IV (1176kg)
+italy-f-2000a-aesa	F-2000A AESA	9	15.3	fighter	2xMk 84+1xGBU-62	1275	2xMk 84+1xGBU-62 (1275kg) | 10xPaveway IV (1176kg)
+france-br-693ab2	Br.693AB2	1	1.7	assault	4xG.A. 50	109	4xG.A. 50 (109kg)
+france-potez-633	Potez 633	1	1.7	bomber	4xG.A. 50	109	4xG.A. 50 (109kg)
+france-f-222-2	F.222.2	1	1.3	bomber	5xG.A. 50	136	5xG.A. 50 (136kg)
+france-martin-167	Martin 167	1	2.3	bomber	8xD.T. 2	143	8xD.T. 2 (143kg)
+france-m-b-174a-3	M.B.174A-3	1	2.7	bomber	5xG.A. 50	136	5xG.A. 50 (136kg)
+france-pby-5a-late	PBY-5A Late	1	2	bomber	1xType A	508	1xType A (508kg)
+france-f6f-5	F6F-5	2	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+france-a-35b	A-35B	2	3.3	bomber	2xAN-M64A1	326	2xAN-M64A1 (326kg)
+france-n-c-223-3	N.C.223.3	2	2.3	bomber	5xG.A. 50	136	5xG.A. 50 (136kg)
+france-leo-451-e	LeO 451 (e)	2	3	bomber	2x500 No.2	511	2x500 No.2 (511kg)
+france-leo-451-l	LeO 451 (l)	2	3	bomber	2x500 No.2	511	2x500 No.2 (511kg)
+france-p-63c-5	P-63C-5	3	4.7	fighter	1xMk 78	0	1xMk 78
+france-sb2c-5	SB2C-5	3	4	bomber	1xAN-M66A2	632	1xAN-M66A2 (632kg)
+france-b-26c	B-26C	3	4.7	bomber	10xAN-M30A1	245	10xAN-M30A1 (245kg)
+france-m-b-162	M.B.162	3	4	bomber	4x500 No.2	1023	4x500 No.2 (1023kg)
+france-firefly-f-iv	Firefly F IV	3	4	assault	2xM.C.1000	583	2xM.C.1000 (583kg)
+france-p-47d-22-re	P-47D-22-RE	3	3.7	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+france-sb-25j	SB-25J	3	4.3	bomber	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+france-f6f-5n	F6F-5N	4	4.3	fighter	2xAN-M65A1	637	2xAN-M65A1 (637kg)
+france-f8f-1b	F8F-1B	4	6.3	fighter	2xType A	1016	2xType A (1016kg)
+france-ad-4	AD-4	4	5.7	assault	1xMk 78+5xHVAR	23	1xMk 78+5xHVAR (23kg) | 1xAN-M66A2+1xAN-M65A1 (950kg)
+france-f4u-7	F4U-7	4	6	fighter	2xAN-M65A1+2xAN-M57	754	2xAN-M65A1+2xAN-M57 (754kg)
+france-pb4y-2	PB4Y-2	4	5.7	bomber	2xType A	1016	2xType A (1016kg)
+france-lancaster-7	Lancaster 7	4	6	bomber	3x1000 lb M.C. Mk.II	874	3x1000 lb M.C. Mk.II (874kg)
+france-ad-4na	AD-4NA	4	5.7	assault	1xMk 78+5xHVAR	23	1xMk 78+5xHVAR (23kg) | 1xAN-M66A2+1xAN-M65A1 (950kg)
+france-f-84g-26-re	F-84G-26-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+france-super-mystere	Super Mystere	6	9	fighter	2xSECAN	0	2xSECAN
+france-alpha-jet-e	Alpha Jet E	6	9	assault	2xM116A2	0	2xM116A2
+france-f-84f	F-84F	6	8.7	assault	1xBLU-1+1xMk 84	579	1xBLU-1+1xMk 84 (579kg) | 2xMk 84+1xMk 81 (1219kg)
+france-f-100d	F-100D	6	9.7	fighter	2xBLU-27	0	2xBLU-27
+france-vautour-iib	Vautour IIB	6	9	bomber	8xAN-M64A1	1302	8xAN-M64A1 (1302kg)
+france-vautour-iia	Vautour IIA	6	9	bomber	8xAN-M64A1	1302	8xAN-M64A1 (1302kg)
+france-vautour-ii-n	Vautour II N	6	9	bomber	7xM117	1446	7xM117 (1446kg)
+france-milan	Milan	6	9.7	fighter	2xSAMP 83+6xType 25	1217	2xSAMP 83+6xType 25 (1217kg)
+france-f-84f-iaf	F-84F IAF	6	8.7	assault	1xBLU-1+1xMk 84	579	1xBLU-1+1xMk 84 (579kg) | 2xMk 84+1xMk 81 (1219kg)
+france-vautour-iia-idf	Vautour IIA IDF	6	9	bomber	6x360/50+1x100/50	1313	6x360/50+1x100/50 (1313kg)
+france-mirage-f1c	Mirage F1C	7	11.7	fighter	2xSAMP 84+1xSAMP 83	1250	2xSAMP 84+1xSAMP 83 (1250kg)
+france-mirage-5f	Mirage 5F	7	10	fighter	8xType 25+1xType 21	1155	8xType 25+1xType 21 (1155kg)
+france-mirage-f1ct	Mirage F1CT	7	11.7	fighter	2xSAMP 84+1xSAMP 83	1250	2xSAMP 84+1xSAMP 83 (1250kg)
+france-jaguar-a	Jaguar A	7	10.3	assault	2xSECAN	0	2xSECAN
+france-mirage-5ba	Mirage 5BA	7	10.7	fighter	10xType 25	1235	10xType 25 (1235kg)
+france-f-104g	F-104G	7	10.7	fighter	2xBLU-1	0	2xBLU-1
+france-nf-5a	NF-5A	7	10.7	fighter	1xMk 84+2xMk 83+1xM117	1330	1xMk 84+2xMk 83+1xM117 (1330kg)
+france-mirage-f1c-2	Mirage F1C	7	11.7	fighter	2xSAMP 84+1xSAMP 83	1250	2xSAMP 84+1xSAMP 83 (1250kg)
+france-jaguar-e	Jaguar E	7	10.3	assault	7xType 25+2xType 21	1198	7xType 25+2xType 21 (1198kg)
+france-mirage-2k-5f	Mirage 2K-5F	8	14.3	fighter	1xGBU-24+5xType 25	1196	1xGBU-24+5xType 25 (1196kg)
+france-mirage-4000	Mirage 4000	8	13	fighter	1xSAMP 84+6xType 25	1247	1xSAMP 84+6xType 25 (1247kg) | 2xSAMP 84+2xType 25 (1258kg)
+france-mirage-2k-r1	Mirage 2K-R1	8	12.3	assault	1xGBU-24+5xType 25	1196	1xGBU-24+5xType 25 (1196kg)
+france-mirage-2k-rmv	Mirage 2K-RMV	8	12.7	assault	1xGBU-50+5xType 25	1196	1xGBU-50+5xType 25 (1196kg)
+france-f-16a	F-16A	8	12.7	fighter	2xBLU-27	0	2xBLU-27
+france-f-16am	F-16AM	8	13.7	fighter	2xBLU-27	0	2xBLU-27
+france-f-16a-2	F-16A	8	12.7	fighter	2xBLU-27	0	2xBLU-27
+france-f-16am-2	F-16AM	8	13.7	fighter	2xBLU-27	0	2xBLU-27
+france-rafale-c-f3	Rafale C F3	9	15.3	fighter	3xGBU-24	1736	3xGBU-24 (1736kg)
+france-rafale-m-f3-r	Rafale M F3-R	9	15.3	fighter	3xGBU-24	1736	3xGBU-24 (1736kg)
+sweden-s17bs	S17BS	1	1.3	bomber	9x50 m/42	86	9x50 m/42 (86kg)
+sweden-b17b	B17B	1	1.3	bomber	9x50 m/42	86	9x50 m/42 (86kg)
+sweden-b17a	B17A	1	2	bomber	9x50 m/42	86	9x50 m/42 (86kg)
+sweden-t-2	T 2	1	1	bomber	2x250 m/40	212	2x250 m/40 (212kg)
+sweden-b3c	B3C	1	1.3	bomber	2x250 m/40	212	2x250 m/40 (212kg)
+sweden-b18a	B18A	2	2.3	bomber	1x500 m/41+4x50 m/42	265	1x500 m/41+4x50 m/42 (265kg)
+sweden-ju-88-a-4	Ju 88 A-4	2	2.7	bomber	5xSC50	125	5xSC50 (125kg)
+sweden-b18b	B18B	3	3	bomber	1x600 m/50	480	1x600 m/50 (480kg)
+sweden-t18b	T18B	3	4	bomber	1x600 m/50	480	1x600 m/50 (480kg)
+sweden-a21a-3	A21A-3	4	3.7	fighter	1x600 m/50	480	1x600 m/50 (480kg)
+sweden-bf-109-g-2	Bf 109 G-2	4	4.3	fighter	1xFC250	0	1xFC250
+sweden-bf-109-g-6-erla	Bf 109 G-6 Erla	4	4.7	fighter	1xFC250	0	1xFC250
+sweden-bf-109-g-6	Bf 109 G-6	4	4.7	fighter	1xFC250	0	1xFC250
+sweden-saab-105g	SAAB-105G	5	8.3	assault	4xMk 83+2xMk 82	1325	4xMk 83+2xMk 82 (1325kg)
+sweden-a32a	A32A	6	9	assault	4x250 m/50+6x120 m/61	1132	4x250 m/50+6x120 m/61 (1132kg)
+sweden-a32a-r-adam	A32A R. Adam	6	9	assault	4x250 m/50+6x120 m/61	1132	4x250 m/50+6x120 m/61 (1132kg)
+sweden-aj37	AJ37	7	11	assault	16x120 m/71	629	16x120 m/71 (629kg)
+sweden-ajs37	AJS37	7	11.3	assault	16x120 m/71	629	16x120 m/71 (629kg)
+sweden-saab-f-35	Saab F-35	7	10.3	assault	5xMk 83	1362	5xMk 83 (1362kg)
+sweden-f-5a-g	F-5A (G)	7	11	fighter	2xBLU-1	0	2xBLU-1 | 1xMk 84+2xMk 83+1xM117 (1330kg)
+sweden-ajs37-early	AJS37 (Early)	7	11.3	assault	16x120 m/71	629	16x120 m/71 (629kg)
+sweden-jas39a	JAS39A	8	13.7	fighter	2xGBU-24+1xGBU-12	1275	2xGBU-24+1xGBU-12 (1275kg)
+sweden-jas39c	JAS39C	8	13.7	fighter	2xGBU-64+1xGBU-62 JDAM-ER	1275	2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+sweden-f-16a	F-16A	8	12.7	fighter	2xBLU-27	0	2xBLU-27
+sweden-f-16am	F-16AM	8	13.7	fighter	2xBLU-27	0	2xBLU-27
+sweden-f-a-18c-mlu-2	F/A-18C MLU 2	8	14	fighter	2xGBU-64+1xGBU-62	1275	2xGBU-64+1xGBU-62 (1275kg)
+sweden-jas39d	JAS39D	8	13.7	fighter	2xGBU-64+1xGBU-62 JDAM-ER	1275	2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+sweden-jas39e	JAS39E	9	15.3	fighter	2xGBU-64+1xGBU-62 JDAM-ER	1275	2xGBU-64+1xGBU-62 JDAM-ER (1275kg)
+israel-p-51d-20na	P-51D-20NA	4	5	fighter	2xAN-M65A1+8x5.0-inch A.R.	668	2xAN-M65A1+8x5.0-inch A.R. (668kg)
+israel-b-17g	B-17G	4	6.3	bomber	8x100/50	582	8x100/50 (582kg)
+israel-sb2c-5	SB2C-5	4	4	bomber	1xAN-M66A2	632	1xAN-M66A2 (632kg)
+israel-m-d-450b	M.D.450B	5	7.7	fighter	2xMk.2	0	2xMk.2
+israel-f-84g-16-re	F-84G-16-RE	5	8	assault	2xAN-M65A1+24xHVAR	745	2xAN-M65A1+24xHVAR (745kg)
+israel-m-d-450b-29	M.D.450B (29)	5	7.7	fighter	2xMk.2	0	2xMk.2
+israel-mystere-iva	Mystere IVA	6	8.7	fighter	2xMk.2	0	2xMk.2 | 4x500/50 (1362kg)
+israel-sambad	Sambad	6	9	fighter	2xMk.2	0	2xMk.2
+israel-sa-ar	Sa'ar	6	9	fighter	2xMk.2	0	2xMk.2 | 4x500/50 (1362kg)
+israel-a-4h	A-4H	6	8.3	assault	3xmk-77-mod-4	0	3xmk-77-mod-4 | 8x250/50 (1212kg)
+israel-a-4e-early-m	A-4E Early (M)	6	9.3	assault	3xmk-77-mod-4	0	3xmk-77-mod-4 | 8x250/50 (1212kg)
+israel-ayit	Ayit	6	9.7	assault	2xBLU-27	0	2xBLU-27 | 3xMk 83+6xMk 81 (1185kg)
+israel-vautour-iia	Vautour IIA	6	9	bomber	2x500/50+3x360/50	1301	2x500/50+3x360/50 (1301kg) | 6x360/50+1x100/50 (1313kg)
+israel-vautour-iin	Vautour IIN	6	9	bomber	2x500/50+3x360/50	1301	2x500/50+3x360/50 (1301kg) | 6x360/50+1x100/50 (1313kg)
+israel-f-84f	F-84F	6	8.7	assault	1xBLU-1+1xMk 84	579	1xBLU-1+1xMk 84 (579kg) | 2xMk 84+1xMk 81 (1219kg)
+israel-a-4e	A-4E	6	9.3	assault	3xmk-77-mod-4	0	3xmk-77-mod-4 | 9xMk 82 (1058kg)
+israel-kfir-c-7	Kfir C.7	7	11.7	fighter	4xMk 83+2xMk 82	1325	4xMk 83+2xMk 82 (1325kg)
+israel-kurnass	Kurnass	7	10.7	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+israel-nesher	Nesher	7	10	fighter	2xMk 83+6xMk 82	1250	2xMk 83+6xMk 82 (1250kg)
+israel-a-7h	A-7H	7	10.3	assault	3xMk 77	0	3xMk 77
+israel-mirage-f1cg	Mirage F1CG	7	11.3	fighter	2xSAMP 84+1xSAMP 83	1250	2xSAMP 84+1xSAMP 83 (1250kg)
+israel-a-7e	A-7E	7	10.3	assault	3xMk 77	0	3xMk 77
+israel-kfir-canard	Kfir Canard	7	11.3	fighter	5xMk 83	1362	5xMk 83 (1362kg)
+israel-kfir-c-2	Kfir C.2	7	11.3	fighter	5xMk 83	1362	5xMk 83 (1362kg) | 4xMk 83+2xMk 82 (1325kg)
+israel-mig-21-2000	MiG-21 2000	7	12	fighter	2xZB-500	0	2xZB-500
+israel-netz	Netz	8	12.7	fighter	1xMk 84+6xMk 82	1284	1xMk 84+6xMk 82 (1284kg) | 10xMk 82 (1176kg)
+israel-f-16c-barak-ii	F-16C Barak II	8	14	fighter	2xMk 84+1xMk 83	1430	2xMk 84+1xMk 83 (1430kg)
+israel-kurnass-2000	Kurnass 2000	8	12	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+israel-baz	Baz	8	12.7	fighter	10xMk 82	1176	10xMk 82 (1176kg)
+israel-baz-meshupar	Baz Meshupar	8	14	fighter	3xGBU-31	1736	3xGBU-31 (1736kg)
+israel-f-16d-barak-ii	F-16D Barak II	8	13.7	fighter	2xMk 84+1xM117	1364	2xMk 84+1xM117 (1364kg)
+israel-f-16i-sufa	F-16I Sufa	8	14.3	fighter	2xMk 84+1xM117	1364	2xMk 84+1xM117 (1364kg)
+israel-f-15i-ra-am	F-15I Ra'am	8	14.3	assault	2xGBU-64+2xGBU-39	1210	2xGBU-64+2xGBU-39 (1210kg) | 2xGBU-64+1xGBU-54 (1275kg)
+israel-f-4e-aup	F-4E AUP	8	13.3	fighter	2xBLU-1	0	2xBLU-1 | 5xMk 83 (1362kg)
+israel-netz-mod	Netz (Mod)	8	12.7	fighter	2xBLU-27	0	2xBLU-27 | 2xGBU-31+1xMk 82 (1275kg)
+israel-kfir-c-10	Kfir C.10	8	13.7	fighter	1xM118+2xMk 83	1605	1xM118+2xMk 83 (1605kg)
+israel-f-15ia-ra-am-ii	F-15IA Ra'am II	9	15.3	assault	2xGBU-64+2xGBU-39	1210	2xGBU-64+2xGBU-39 (1210kg) | 2xAGM-130+1xJSOW (1275kg)
+israel-rafale-eg	Rafale EG	9	15.3	fighter	3xGBU-24	1736	3xGBU-24 (1736kg)
+japan-f-16bm	F-16BM	8	13.7	fighter	2xBLU-27	0	2xBLU-27
+usa-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+sweden-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+germany-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+italy-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+japan-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+france-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+britain-f-35a	F-35A	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+israel-f-35i	F-35I	9	15.3	fighter	2xGBU-31+1xGBU-38	1275	2xGBU-31+1xGBU-38 (1275kg)
+germany-f-4f-kws-lv-wtd61	F-4F KWS LV WTD61	8	13.3	fighter	2xBLU-1	0	2xBLU-1
+china-j-15	J-15	8	14	fighter	4x500-4	1300	4x500-4 (1300kg)
+china-j-35	J-35	9	15.3	fighter	3xGB1000	1613	3xGB1000 (1613kg)
+britain-mig-29k	MiG-29K	8	14	fighter	2xZB-500	0	2xZB-500
+ussr-mig-29m2	MiG-29M2	8	14	fighter	2xZB-500	0	2xZB-500
+france-mirage-2000-9ead	Mirage 2000-9EAD	8	14.3	fighter	1xGBU-24+6xMk 82	1284	1xGBU-24+6xMk 82 (1284kg)
+ussr-su-22m4	Su-22M4	7	11	assault	2xZB-500	0	2xZB-500
+ussr-su-35s	Su-35S	9	15.3	fighter	2xZB-500	0	2xZB-500
